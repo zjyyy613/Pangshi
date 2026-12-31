@@ -1,0 +1,1583 @@
+<Window x:Class="WTG0.SelectionProbe.UI.ProbeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:WTG0.SelectionProbe.UI"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="阅读工作台" Width="870" Height="590" MinWidth="690" MinHeight="460"
+        WindowStyle="None" Background="Transparent" ShowInTaskbar="True" ShowActivated="False"
+        Topmost="True" WindowStartupLocation="CenterScreen"
+        FontFamily="{DynamicResource InterfaceFont}" FontSize="13"
+        Foreground="{DynamicResource Ink}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType"
+        PreviewKeyDown="Window_PreviewKeyDown" Closing="Window_Closing">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="-1" UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="TranslatorTheme.xaml" /></ResourceDictionary.MergedDictionaries>
+            <ui:FamiliarCountConverter x:Key="FamiliarCount" />
+            <ui:SingleLineTextConverter x:Key="SingleLineText" />
+            <ui:DefinitionSummaryConverter x:Key="DefinitionSummary" />
+            <ui:HistoryTimestampConverter x:Key="HistoryTimestamp" />
+            <Style x:Key="SearchFrame" TargetType="Border">
+                <Setter Property="Background" Value="{StaticResource SubtleControlBackground}" /><Setter Property="BorderBrush" Value="{StaticResource Line}" />
+                <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="7" />
+                <Setter Property="Margin" Value="11,11,11,2" /><Setter Property="Padding" Value="9,7" />
+            </Style>
+            <Style x:Key="SettingGroup" TargetType="Border">
+                <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+                <Setter Property="Padding" Value="0,12,0,10" />
+            </Style>
+            <Style x:Key="HistoryItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                <Setter Property="Padding" Value="10,0" />
+            </Style>
+            <DataTemplate x:Key="HistoryTranslation">
+                <Border x:Name="HistoryRule" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="2,5">
+                    <DockPanel>
+                        <Grid DockPanel.Dock="Right" Width="136" Margin="9,0,0,0">
+                            <TextBlock x:Name="HistoryTime" Text="{Binding SavedAt, Converter={StaticResource HistoryTimestamp}}"
+                                       Style="{StaticResource SecondaryText}" FontFamily="Consolas" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <StackPanel x:Name="HistoryActions" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Hidden">
+                                <Button Content="收藏" Click="HistoryFavorite_Click" Style="{StaticResource SecondaryButton}" />
+                                <Button Content="复制" Click="HistoryCopy_Click" Style="{StaticResource SecondaryButton}" />
+                                <Button Content="回填" Click="HistoryFill_Click" Style="{StaticResource SecondaryButton}" ToolTip="回填到翻译页"
+                                        AutomationProperties.Name="回填到翻译页" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Original, Converter={StaticResource SingleLineText}}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Translation, Converter={StaticResource DefinitionSummary}, ConverterParameter=SingleLine}" Style="{StaticResource SecondaryText}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                        <Setter TargetName="HistoryActions" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="HistoryTime" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="HistoryRule" Property="BorderBrush" Value="Transparent" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                        <Setter TargetName="HistoryActions" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="HistoryTime" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="HistoryRule" Property="BorderBrush" Value="Transparent" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                        <Setter TargetName="HistoryActions" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="HistoryTime" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+            <Style x:Key="HomeFootprintRow" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+                <Setter Property="BorderThickness" Value="0,0,0,1" />
+                <Setter Property="Padding" Value="4,10" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="RowBg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="RowBg" Property="Background" Value="#07000000" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="RowBg" Property="Background" Value="#0C000000" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="QuietLinkBtn" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="4,2" />
+                <Setter Property="MinHeight" Value="22" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Foreground" Value="{StaticResource MutedInk}" />
+            </Style>
+            <Style x:Key="WorkbenchKeywordChip" TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+                <Setter Property="Padding" Value="9,4" />
+                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="Margin" Value="0,0,8,6" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Background" Value="#F4F4F6" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource Ink}" />
+            </Style>
+            <!-- 2.1 Editorial Main Dictionary Sense Row: 32px quiet POS column, zero ellipsis truncation -->
+            <DataTemplate x:Key="MainEditorialSenseRow">
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="32" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="PartLabel" Grid.Column="0" VerticalAlignment="Top" Margin="0,2,4,0"
+                               Text="{Binding PartOfSpeech}" Foreground="{StaticResource QuietPosInk}"
+                               FontFamily="{StaticResource InterfaceFont}" FontSize="12" FontWeight="Medium" />
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" FontFamily="{StaticResource InterfaceFont}"
+                               FontSize="14" LineHeight="23" LineStackingStrategy="BlockLineHeight" Foreground="{StaticResource Ink}"><Run Text="{Binding Definition, Converter={StaticResource CleanSense}, Mode=OneWay}" /><Run x:Name="SubjectNote" Text="{Binding Subject, StringFormat=' · {0}'}" Foreground="{StaticResource WeakMetaInk}" FontSize="11" /></TextBlock>
+                </Grid>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding PartOfSpeech}" Value="">
+                        <Setter TargetName="PartLabel" Property="Visibility" Value="Hidden" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Subject}" Value="{x:Null}">
+                        <Setter TargetName="SubjectNote" Property="Text" Value="" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+            <Style x:Key="ViewModeBtn" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource MutedInk}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="FontSize" Value="11.5" />
+                <Setter Property="Padding" Value="9,3" />
+                <Setter Property="MinHeight" Value="24" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="KbFilterBtn" TargetType="Button">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{StaticResource MutedInk}" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0,0,0,1.5" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="Padding" Value="9,4" />
+                <Setter Property="Margin" Value="0,0,2,0" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Pill" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5,5,0,0" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Pill" Property="Background" Value="#08000000" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="KbListItemStyle" TargetType="ListBoxItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="RowBg" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                                <Grid>
+                                    <Border x:Name="ActiveBar" Width="2.5" HorizontalAlignment="Left" Background="Transparent" />
+                                    <ContentPresenter Margin="14,10,14,10" />
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="RowBg" Property="Background" Value="#F7F8FA" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="RowBg" Property="Background" Value="#F2F4F7" />
+                                    <Setter TargetName="ActiveBar" Property="Background" Value="{StaticResource HeadingInk}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <DataTemplate x:Key="KbListRowTemplate">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,3">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                            <Border x:Name="ListCountPill" Background="{StaticResource AccentSoft}" CornerRadius="3" Padding="5,1" Margin="0,0,5,0">
+                                <TextBlock x:Name="ListLookupCount" Text="{Binding Converter={StaticResource FamiliarCount}}" FontSize="10.5"
+                                           Foreground="{StaticResource MutedInk}" Typography.NumeralAlignment="Tabular" />
+                            </Border>
+                            <Border x:Name="ListNoteDot" Background="{StaticResource UserNoteSurface}" BorderBrush="{StaticResource UserNoteBorder}"
+                                    BorderThickness="1" CornerRadius="3" Padding="5,0.5">
+                                <TextBlock Text="眉批" FontSize="10" FontWeight="Medium" Foreground="{StaticResource UserNoteLabelInk}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Original, Converter={StaticResource SingleLineText}}"
+                                   FontFamily="{StaticResource DisplayFont}" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{StaticResource HeadingInk}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DockPanel Grid.Row="1">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SavedAt, Converter={StaticResource HistoryTimestamp}}"
+                                   FontSize="11" Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                        <TextBlock x:Name="ListGloss" Text="{Binding Word.PrimaryDefinition, Converter={StaticResource CleanSense}, FallbackValue=''}"
+                                   FontSize="12" Foreground="{StaticResource QuietPosInk}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Grid>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Text, ElementName=ListLookupCount}" Value="">
+                        <Setter TargetName="ListCountPill" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding UserNote}" Value="{x:Null}">
+                        <Setter TargetName="ListNoteDot" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding UserNote}" Value="">
+                        <Setter TargetName="ListNoteDot" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Word}" Value="{x:Null}">
+                        <Setter TargetName="ListGloss" Property="Text" Value="{Binding Translation, Converter={StaticResource DefinitionSummary}, ConverterParameter=SingleLine}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Word.Senses.Count}" Value="0">
+                        <Setter TargetName="ListGloss" Property="Text" Value="{Binding Translation, Converter={StaticResource DefinitionSummary}, ConverterParameter=SingleLine}" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+            <DataTemplate x:Key="VocabularyCardTemplate">
+                <Grid Margin="15,13">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0">
+                        <Button x:Name="CardSpeak" DockPanel.Dock="Right" Click="VocabularySpeak_Click"
+                                Style="{StaticResource SpeakerButton}" Width="24" Height="22" Foreground="{StaticResource MutedInk}" VerticalAlignment="Center">
+                            <Path Style="{StaticResource Icon}" Stroke="{StaticResource MutedInk}" Data="{StaticResource SpeakerGlyph}" Width="13" Height="13" />
+                        </Button>
+                        <TextBlock Text="{Binding Original, Converter={StaticResource SingleLineText}}"
+                                   FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{StaticResource HeadingInk}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,2,0,7">
+                        <TextBlock x:Name="CardIpa" Text="{Binding Word.Phonetic}" FontFamily="{StaticResource InterfaceFont}" FontSize="11.5"
+                                   Foreground="{StaticResource QuietPosInk}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CardLookupCount" Text="{Binding Converter={StaticResource FamiliarCount}}" FontSize="11.5"
+                                   Foreground="{StaticResource QuietPosInk}" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock x:Name="CardMeaning" Grid.Row="2"
+                               Text="{Binding Word.PrimaryDefinition, Converter={StaticResource CleanSense}, ConverterParameter=Compact5, FallbackValue=''}"
+                               FontFamily="{StaticResource InterfaceFont}" FontSize="13.5" LineHeight="22" LineStackingStrategy="BlockLineHeight"
+                               Foreground="{StaticResource Ink}" TextWrapping="Wrap" MaxHeight="44" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Grid.Row="3" Margin="0,8,0,0">
+                        <TextBlock x:Name="CardContext" Text="{Binding Context, Converter={StaticResource SingleLineText}}" FontSize="11.5"
+                                   Foreground="{StaticResource QuietPosInk}" TextWrapping="Wrap" LineHeight="17" MaxHeight="34"
+                                   TextTrimming="CharacterEllipsis" Margin="0,0,0,6" />
+                        <Border x:Name="CardNoteBadge" Background="{StaticResource CardHeaderBg}" CornerRadius="5" Padding="8,4">
+                            <TextBlock FontSize="11.5" Foreground="{StaticResource MutedInk}" TextTrimming="CharacterEllipsis"><Run Text="眉批 " Foreground="{StaticResource Accent}" FontWeight="SemiBold" /><Run Text="{Binding UserNote, Converter={StaticResource SingleLineText}, Mode=OneWay}" /></TextBlock>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Word}" Value="{x:Null}">
+                        <Setter TargetName="CardIpa" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="CardSpeak" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="CardMeaning" Property="Text" Value="{Binding Translation, Converter={StaticResource CleanSense}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Word.Senses.Count}" Value="0">
+                        <Setter TargetName="CardMeaning" Property="Text" Value="{Binding Translation, Converter={StaticResource CleanSense}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Word.Phonetic}" Value="{x:Null}">
+                        <Setter TargetName="CardIpa" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Text, ElementName=CardLookupCount}" Value="">
+                        <Setter TargetName="CardLookupCount" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Context}" Value="{x:Null}"><Setter TargetName="CardContext" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                    <DataTrigger Binding="{Binding Context}" Value=""><Setter TargetName="CardContext" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                    <DataTrigger Binding="{Binding UserNote}" Value="{x:Null}"><Setter TargetName="CardNoteBadge" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                    <DataTrigger Binding="{Binding UserNote}" Value=""><Setter TargetName="CardNoteBadge" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+            <ItemsPanelTemplate x:Key="CardGridPanel">
+                <UniformGrid Columns="2" VerticalAlignment="Top" />
+            </ItemsPanelTemplate>
+            <ItemsPanelTemplate x:Key="DirectoryStackPanel">
+                <VirtualizingStackPanel />
+            </ItemsPanelTemplate>
+            <Style x:Key="CardListItemStyle" TargetType="ListBoxItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="0,0,10,10" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="CardWrap" CornerRadius="9" BorderThickness="1" BorderBrush="{StaticResource Line}" Background="#FFFFFF">
+                                <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="CardWrap" Property="Background" Value="#FAFAFB" />
+                                    <Setter TargetName="CardWrap" Property="BorderBrush" Value="#24000000" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="CardWrap" Property="Background" Value="#F2F4F7" />
+                                    <Setter TargetName="CardWrap" Property="BorderBrush" Value="{StaticResource WeakMetaInk}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <DataTemplate x:Key="VocabularyTranslation">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="2,1,2,10">
+                <DockPanel>
+                    <Button x:Name="VocabularySpeak" DockPanel.Dock="Right" Click="VocabularySpeak_Click" Style="{StaticResource SpeakerButton}" VerticalAlignment="Top">
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource SpeakerGlyph}" Width="15" Height="15" />
+                    </Button>
+                    <StackPanel x:Name="VocabularyActions" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Visibility="Collapsed">
+                        <Button Content="打开" Click="OpenFavorite_Click" Style="{StaticResource SecondaryButton}" />
+                        <Button Content="取消收藏" Click="RemoveFavorite_Click" Style="{StaticResource SecondaryButton}" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Original, Converter={StaticResource SingleLineText}}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="VocabularyIpa" Text="{Binding Word.Phonetic}" Style="{StaticResource SecondaryText}" Margin="0,1,0,0" />
+                        <TextBlock x:Name="VocabularyMeaning" Text="{Binding Word.PrimaryDefinition, Converter={StaticResource DefinitionSummary}, FallbackValue=''}"
+                                   FontSize="14" LineHeight="22" TextWrapping="Wrap" MaxHeight="44" TextTrimming="CharacterEllipsis" Margin="0,4,0,0" />
+                        <Border x:Name="VocabularyContext" BorderBrush="{StaticResource Line}" BorderThickness="2,0,0,0" Padding="7,0,0,0" Margin="0,5,0,0">
+                            <TextBlock Text="{Binding Context, Converter={StaticResource SingleLineText}}" Style="{StaticResource SecondaryText}"
+                                       TextWrapping="Wrap" LineHeight="17" MaxHeight="34" TextTrimming="CharacterEllipsis" />
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+                </Border>
+                <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding Word}" Value="{x:Null}">
+                        <Setter TargetName="VocabularyIpa" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="VocabularySpeak" Property="Visibility" Value="Collapsed" />
+                        <Setter TargetName="VocabularyMeaning" Property="Text" Value="{Binding Translation, Converter={StaticResource DefinitionSummary}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Word.Senses.Count}" Value="0">
+                        <Setter TargetName="VocabularyMeaning" Property="Text" Value="{Binding Translation, Converter={StaticResource DefinitionSummary}}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Word.Phonetic}" Value="{x:Null}">
+                        <Setter TargetName="VocabularyIpa" Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Context}" Value="{x:Null}"><Setter TargetName="VocabularyContext" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                    <DataTrigger Binding="{Binding Context}" Value=""><Setter TargetName="VocabularyContext" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                        <Setter TargetName="VocabularyActions" Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                        <Setter TargetName="VocabularyActions" Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                        <Setter TargetName="VocabularyActions" Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                </DataTemplate.Triggers>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Border x:Name="Surface" Background="{StaticResource FrameGlass}" BorderBrush="Transparent" BorderThickness="0"
+            TextElement.Foreground="{StaticResource Ink}">
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="44" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="64" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <Border>
+                    <Image Source="{StaticResource BrandMark}" Width="24" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality" ToolTip="阅读工作台 2.2" />
+                </Border>
+                <Border Grid.Column="1">
+                    <DockPanel Margin="22,0,10,0" VerticalAlignment="Center">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="OnlineButton" Click="Online_Click" Margin="0,0,6,0" Padding="9,3" MinHeight="26"
+                                    Background="#70FFFFFF" BorderBrush="#95FFFFFF" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="OnlineDot" Width="6" Height="6" Stroke="{StaticResource OnlineGreen}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="OnlineState" FontSize="11.5" Foreground="{StaticResource MutedInk}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Click="Minimize_Click" Width="30" Height="26" AutomationProperties.Name="最小化" ToolTip="最小化"
+                                    shell:WindowChrome.IsHitTestVisibleInChrome="True"><Path Style="{StaticResource Icon}" Data="M4 12 H20" /></Button>
+                            <Button Click="Maximize_Click" Width="30" Height="26" AutomationProperties.Name="切换最大化" ToolTip="最大化或还原"
+                                    shell:WindowChrome.IsHitTestVisibleInChrome="True"><Path Style="{StaticResource Icon}" Width="9.5" Height="9.5" Data="M6 4 H18 Q20 4 20 6 V18 Q20 20 18 20 H6 Q4 20 4 18 V6 Q4 4 6 4 Z M4 9 H20" /></Button>
+                            <Button Click="HideButton_Click" Width="30" Height="26" AutomationProperties.Name="隐藏窗口" ToolTip="隐藏窗口（Esc）"
+                                    shell:WindowChrome.IsHitTestVisibleInChrome="True"><Path Style="{StaticResource Icon}" Width="9.5" Height="9.5" Data="M5 5 L19 19 M5 19 L19 5" /></Button>
+                        </StackPanel>
+                        <Button x:Name="DraftButton" DockPanel.Dock="Right" Content="眉批草稿" Visibility="Collapsed"
+                                Style="{StaticResource SecondaryButton}" Click="Drafts_Click" FontSize="12" Padding="10,3"
+                                shell:WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,0,8,0" MinHeight="26" />
+                        <TextBlock x:Name="ActiveSectionTitle" Text="工作台" FontFamily="{StaticResource DisplayFont}" FontSize="14.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource HeadingInk}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+            </Grid>
+            <Border Grid.RowSpan="3" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1"
+                    CornerRadius="8" IsHitTestVisible="False" />
+            <!-- Pure solid #FFFFFF reading canvas over Win11 Mica shell (hairline #12000000 separation) -->
+            <Border Grid.Row="1" Grid.RowSpan="2" Margin="64,0,0,0" Background="{StaticResource Paper}"
+                    BorderBrush="{StaticResource Line}" BorderThickness="1,1,0,0"
+                    CornerRadius="10,0,0,0" IsHitTestVisible="False" />
+            <TabControl x:Name="Tabs" Grid.Row="1" TabStripPlacement="Left" SelectedIndex="0" SelectionChanged="Tabs_SelectionChanged">
+                <TabItem x:Name="TranslateTab" AutomationProperties.Name="工作台" ToolTip="阅读边注工作台">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Path Style="{StaticResource Icon}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" Width="16" Height="16" HorizontalAlignment="Center"
+                                  Data="M3 7 H20 L15 2 M21 17 H4 L9 22" />
+                            <TextBlock Text="工作台" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <!-- 2.1 Reading Side-Note Workbench (Pure #FFFFFF Canvas: Home View <-> 5-Mode Dynamic Result Canvas) -->
+                    <Border x:Name="TranslationWorkspace" CornerRadius="10,0,0,0" Background="Transparent" BorderThickness="0">
+                        <Grid>
+                            <!-- VIEW A: Editorial Workbench Home (Empty / Entry State) -->
+                            <ScrollViewer x:Name="WorkbenchHomeView" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                          Padding="32,26,32,20">
+                                <StackPanel MaxWidth="660">
+                                    <!-- Restraint Editorial Header -->
+                                    <TextBlock Text="查一个词，留一句眉批。" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold"
+                                               Foreground="{StaticResource HeadingInk}" HorizontalAlignment="Left" />
+                                    <TextBlock Text="记下它在原句里的意思。下次再遇见，就能在「边注」中找回。" FontSize="12.5" Foreground="{StaticResource QuietPosInk}" TextWrapping="Wrap"
+                                               Margin="0,5,0,18" />
+
+                                    <!-- Single Adaptive Input Box (Single-line quick lookup & multi-line paste up to 120px) -->
+                                    <Border x:Name="HomeInputBorder" Background="#FFFFFF" BorderThickness="1"
+                                            CornerRadius="10" Padding="14,10,10,10">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BorderBrush" Value="#1A000000" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource WeakMetaInk}" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                <TextBox x:Name="SourceText" BorderThickness="0" Background="Transparent"
+                                                         FontFamily="{StaticResource InterfaceFont}" FontSize="14.5"
+                                                         Foreground="{StaticResource HeadingInk}" CaretBrush="{StaticResource HeadingInk}"
+                                                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="28" MaxHeight="120"
+                                                         VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Center"
+                                                         Padding="0,2" AutomationProperties.Name="原文"
+                                                         SelectionChanged="SourceSelection_Changed" TextChanged="SourceText_Changed" PreviewKeyDown="SourceText_PreviewKeyDown" />
+                                                <TextBlock Text="粘贴原文，选中一段按 Ctrl+Enter 查询" FontSize="14" TextWrapping="Wrap"
+                                                           Foreground="{StaticResource WeakMetaInk}" Margin="2,2,0,0"
+                                                           VerticalAlignment="Center" IsHitTestVisible="False">
+                                                    <TextBlock.Style><Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=SourceText}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style></TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                                <ComboBox x:Name="Direction" Width="92" Height="30" SelectedIndex="0" Margin="0,0,8,0"
+                                                          SelectionChanged="Direction_Changed" AutomationProperties.Name="翻译方向">
+                                                    <ComboBoxItem Content="自动中英" /><ComboBoxItem Content="英语 → 中文" /><ComboBoxItem Content="中文 → 英语" />
+                                                </ComboBox>
+                                                <Button x:Name="TranslateButton" Content="翻译" MinWidth="84" MinHeight="30" Padding="12,5"
+                                                        Style="{StaticResource PrimaryButton}" Click="Translate_Click" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Quiet Pure-Text Auxiliary Action Strip -->
+                                    <StackPanel Orientation="Horizontal" Margin="2,10,0,0" VerticalAlignment="Center">
+                                        <Button x:Name="HomeCaptureButton" Content="截图识字" Click="RegionCapture_Click" Style="{StaticResource QuietLinkBtn}"
+                                                ToolTip="框选屏幕区域后识别并翻译" />
+                                        <TextBlock Text="·" Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" Margin="4,0" />
+                                        <Button Content="翻译剪贴板" Click="TranslateClipboard_Click" Style="{StaticResource QuietLinkBtn}"
+                                                ToolTip="翻译剪贴板中的文字" />
+                                        <TextBlock Text="·" Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" Margin="4,0" />
+                                        <Button Content="导入文件" Click="FileOcr_Click" Style="{StaticResource QuietLinkBtn}"
+                                                ToolTip="从图片或 PDF 识别文字" AutomationProperties.Name="导入图片或 PDF" />
+                                        <TextBlock Text="·" Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" Margin="4,0" />
+                                        <Button Content="整理换行" Click="CleanText_Click" Style="{StaticResource QuietLinkBtn}"
+                                                ToolTip="整理原文段内换行" />
+                                    </StackPanel>
+
+                                    <WrapPanel Margin="6,8,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="跨软件划词查询" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" />
+                                        <ContentControl x:Name="SelectionHintKeys" Margin="7,0,10,0" VerticalAlignment="Center"
+                                                        ContentTemplate="{StaticResource Keycaps}" />
+                                        <TextBlock x:Name="SelectionHintText" Text="选中文字后按快捷键。不支持时，手动复制后点「翻译剪贴板」。" FontSize="11.5"
+                                                   TextWrapping="Wrap" Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" />
+                                        <Button x:Name="ChangeSelectionHotkeyButton" Content="立即设置 →" Visibility="Collapsed"
+                                                Style="{StaticResource QuietLinkBtn}" Click="EditSelectionHotkey_Click"
+                                                AutomationProperties.Name="更换划词快捷键" Margin="4,0,0,0" />
+                                    </WrapPanel>
+
+                                    <TextBlock x:Name="ResultHint" Text="按 Ctrl+Enter 翻译" FontSize="12"
+                                               Foreground="{StaticResource WeakMetaInk}" Margin="4,8,0,0" Visibility="Collapsed" />
+
+                                    <!-- Honest Empty State: Explicitly Labelled Examples (ONLY shown when History & Favorites are BOTH empty) -->
+                                    <StackPanel x:Name="HonestExamplesSection" Margin="0,28,0,0" Visibility="Collapsed">
+                                        <TextBlock Text="离线示例 · 点击试读，不写入历史" FontSize="11.5" FontWeight="Medium"
+                                                   Foreground="{StaticResource WeakMetaInk}" Margin="4,0,0,6" />
+                                        <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+                                            <StackPanel>
+                                                <Button x:Name="DemoSelectionCard" Style="{StaticResource HomeFootprintRow}" Click="DemoSelectionCard_Click">
+                                                    <DockPanel>
+                                                        <Border DockPanel.Dock="Right" Background="#F4F4F6" CornerRadius="4" Padding="6,1.5"
+                                                                VerticalAlignment="Center" Margin="12,0,0,0">
+                                                            <TextBlock Text="单词" FontSize="10.5" Foreground="{StaticResource QuietPosInk}" />
+                                                        </Border>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="scale" FontFamily="{StaticResource DisplayFont}"
+                                                                       FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}"
+                                                                       VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                            <TextBlock Grid.Column="1" Text="在 human scale 里，为什么译成「尺度」？"
+                                                                       FontSize="12.5" Foreground="{StaticResource MutedInk}"
+                                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </DockPanel>
+                                                </Button>
+                                                <Button x:Name="DemoSentenceCard" Style="{StaticResource HomeFootprintRow}" Click="DemoSentenceCard_Click">
+                                                    <DockPanel>
+                                                        <Border DockPanel.Dock="Right" Background="#F4F4F6" CornerRadius="4" Padding="6,1.5"
+                                                                VerticalAlignment="Center" Margin="12,0,0,0">
+                                                            <TextBlock Text="句子" FontSize="10.5" Foreground="{StaticResource QuietPosInk}" />
+                                                        </Border>
+                                                        <StackPanel>
+                                                            <TextBlock Text="The timber plinth calibrates the building to human scale along the lane."
+                                                                       FontSize="13.5" FontWeight="Medium" Foreground="{StaticResource HeadingInk}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="读一读这句建筑评论，再看看译文和眉批。"
+                                                                       FontSize="12" Foreground="{StaticResource MutedInk}" Margin="0,2,0,0"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- Real User Reading Footprints (Hairline compact lists; shown as soon as History or Favorites exist) -->
+                                    <StackPanel x:Name="RealFootprintsSection" Margin="0,28,0,0" Visibility="Collapsed">
+                                        <StackPanel x:Name="RecentHistoryBlock" Visibility="Collapsed" Margin="0,0,0,22">
+                                            <TextBlock Text="最近查询" FontSize="11.5" FontWeight="Medium"
+                                                       Foreground="{StaticResource WeakMetaInk}" Margin="4,0,0,6" />
+                                            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+                                                <ItemsControl x:Name="RecentHistoryItems">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Style="{StaticResource HomeFootprintRow}" Click="HomeFootprint_Click" Tag="{Binding}">
+                                                                <DockPanel>
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SavedAt, Converter={StaticResource HistoryTimestamp}}"
+                                                                               FontSize="11.5" Foreground="{StaticResource WeakMetaInk}"
+                                                                               VerticalAlignment="Center" Margin="12,0,0,0" />
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="Auto" MaxWidth="220" />
+                                                                            <ColumnDefinition Width="*" />
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <TextBlock Grid.Column="0" Text="{Binding Original, Converter={StaticResource SingleLineText}}"
+                                                                                   FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}"
+                                                                                   MaxWidth="210" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                                                        <TextBlock Grid.Column="1" Text="{Binding Translation, Converter={StaticResource DefinitionSummary}, ConverterParameter=SingleLine}"
+                                                                                   FontSize="12.5" Foreground="{StaticResource MutedInk}"
+                                                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                                    </Grid>
+                                                                </DockPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
+                                        </StackPanel>
+
+                                        <StackPanel x:Name="RecentFavoritesBlock" Visibility="Collapsed">
+                                            <DockPanel Margin="4,0,0,6">
+                                                <Button DockPanel.Dock="Right" Content="查看全部 →" Click="ViewAllFavorites_Click"
+                                                        Style="{StaticResource QuietLinkBtn}" FontSize="11.5" Foreground="{StaticResource MutedInk}" />
+                                                <Button DockPanel.Dock="Right" Content="搜索与命令  Ctrl+K" Click="OpenPalette_Click"
+                                                        Style="{StaticResource QuietLinkBtn}" FontSize="11.5" Foreground="{StaticResource MutedInk}" Margin="0,0,8,0" />
+                                                <TextBlock Text="收藏与眉批" FontSize="11.5" FontWeight="Medium"
+                                                           Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+                                                <ItemsControl x:Name="RecentFavoritesItems">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Style="{StaticResource HomeFootprintRow}" Click="HomeFootprint_Click" Tag="{Binding}">
+                                                                <DockPanel>
+                                                                    <Border x:Name="NotePill" DockPanel.Dock="Right" Background="{StaticResource UserNoteSurface}"
+                                                                            BorderBrush="{StaticResource UserNoteBorder}" BorderThickness="1"
+                                                                            CornerRadius="4" Padding="6,1.5" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                                        <TextBlock Text="眉批" FontSize="10.5" FontWeight="Medium" Foreground="{StaticResource UserNoteLabelInk}" />
+                                                                    </Border>
+                                                                    <StackPanel>
+                                                                        <TextBlock Text="{Binding Original, Converter={StaticResource SingleLineText}}"
+                                                                                   FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}"
+                                                                                   TextTrimming="CharacterEllipsis" />
+                                                                        <TextBlock x:Name="SubLine" Text="{Binding UserNote, Converter={StaticResource SingleLineText}}"
+                                                                                   FontSize="12" Foreground="{StaticResource MutedInk}" Margin="0,2,0,0"
+                                                                                   TextTrimming="CharacterEllipsis" />
+                                                                    </StackPanel>
+                                                                </DockPanel>
+                                                            </Button>
+                                                            <DataTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding UserNote}" Value="{x:Null}">
+                                                                    <Setter TargetName="NotePill" Property="Visibility" Value="Collapsed" />
+                                                                    <Setter TargetName="SubLine" Property="Text" Value="{Binding Translation, Converter={StaticResource DefinitionSummary}, ConverterParameter=SingleLine}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding UserNote}" Value="">
+                                                                    <Setter TargetName="NotePill" Property="Visibility" Value="Collapsed" />
+                                                                    <Setter TargetName="SubLine" Property="Text" Value="{Binding Translation, Converter={StaticResource DefinitionSummary}, ConverterParameter=SingleLine}" />
+                                                                </DataTrigger>
+                                                            </DataTemplate.Triggers>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- VIEW B: Dynamic 5-Mode Result Canvas -->
+                            <Grid x:Name="WorkbenchResultView" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="52" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Top 52px Compact Retrieval & Action Bar -->
+                                <Border Grid.Row="0" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="20,0,20,0">
+                                    <DockPanel LastChildFill="True" VerticalAlignment="Center">
+                                        <Button x:Name="BackToHomeButton" DockPanel.Dock="Left" Content="← 工作台" Click="BackToHome_Click"
+                                                Style="{StaticResource QuietLinkBtn}" FontSize="12.5" FontWeight="Medium"
+                                                Foreground="{StaticResource MutedInk}" Margin="-4,0,12,0" VerticalAlignment="Center" />
+
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                            <Border x:Name="ResultSourcePill" Background="#F4F4F6" CornerRadius="4" Padding="7,2.5"
+                                                    Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <TextBlock x:Name="ResultTitle" Text="本地词典" FontSize="11" Foreground="{StaticResource MutedInk}" />
+                                            </Border>
+                                            <Button x:Name="FavoriteButton" IsEnabled="False" Click="Favorite_Click"
+                                                    Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" MinHeight="28" Padding="9,3" Margin="0,0,6,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path x:Name="MainStarIcon" Style="{StaticResource Icon}" Data="{StaticResource StarGlyph}" Width="13" Height="13" Margin="0,0,5,0" />
+                                                    <TextBlock x:Name="FavoriteLabel" Text="收藏" FontSize="12" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="CopyButton" Content="复制" IsEnabled="False" Click="Copy_Click"
+                                                    Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" MinHeight="28" Padding="9,3" FontSize="12" />
+                                        </StackPanel>
+
+                                        <!-- Inline Editable Quick Search Box -->
+                                        <Border Background="#F7F7F8" BorderBrush="#14000000" BorderThickness="1" CornerRadius="7" Padding="10,4" MaxWidth="360">
+                                            <Grid>
+                                                <TextBox x:Name="ResultSearchBox" BorderThickness="0" Background="Transparent" FontSize="13"
+                                                         Foreground="{StaticResource HeadingInk}" VerticalContentAlignment="Center"
+                                                         PreviewKeyDown="ResultSearchBox_PreviewKeyDown" AutomationProperties.Name="快速切换查询词" />
+                                                <TextBlock Text="输入新词句按 Enter 切换…" FontSize="12" Foreground="{StaticResource WeakMetaInk}"
+                                                           VerticalAlignment="Center" IsHitTestVisible="False">
+                                                    <TextBlock.Style><Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=ResultSearchBox}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger></Style.Triggers>
+                                                    </Style></TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
+                                        </Border>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Mode 1 (Word), Mode 2 (Phrase/Term), Mode 3 (Single Sentence): Centered Single-Column Editorial Canvas -->
+                                <ScrollViewer x:Name="SingleColumnResultScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled" Padding="32,20,32,24" Visibility="Collapsed">
+                                    <StackPanel x:Name="SingleColumnContainer" MaxWidth="680" HorizontalAlignment="Stretch">
+                                        <!-- Mode 1 & 2: Word / Phrase Dictionary Article Section -->
+                                        <StackPanel x:Name="MainDefinitions" Visibility="Collapsed">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="MainHeadword" Grid.Column="0" FontFamily="{StaticResource DisplayFont}"
+                                                           FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}"
+                                                           MaxWidth="480" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                <Button x:Name="MainWordSpeak" Grid.Column="1" Click="Speak_Click" Style="{StaticResource SpeakerButton}"
+                                                        Width="28" Height="26" Foreground="{StaticResource MutedInk}" Margin="8,2,0,0" ToolTip="朗读英文">
+                                                    <Path Style="{StaticResource Icon}" Stroke="{StaticResource MutedInk}" Width="15" Height="15" Data="{StaticResource SpeakerGlyph}" />
+                                                </Button>
+                                                <Border x:Name="PhraseBadge" Grid.Column="2" Visibility="Collapsed" Background="#F4F4F6"
+                                                        CornerRadius="4" Padding="7,2" Margin="8,2,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="短语 · 术语" FontSize="11" Foreground="{StaticResource MutedInk}" />
+                                                </Border>
+                                                <Border x:Name="MainFamiliarBadge" Grid.Column="4" Visibility="Collapsed" Background="{StaticResource AccentSoft}"
+                                                        CornerRadius="4" Padding="7,2" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="MainFamiliarText" FontSize="11.5" FontWeight="Medium" Foreground="{StaticResource MutedInk}"
+                                                               Typography.NumeralAlignment="Tabular" />
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock x:Name="PhoneticText" FontFamily="{StaticResource InterfaceFont}" FontSize="12.5"
+                                                       Foreground="{StaticResource QuietPosInk}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                            <TextBlock x:Name="PhraseCoreTranslation" Visibility="Collapsed" FontFamily="{StaticResource InterfaceFont}"
+                                                       FontSize="16" FontWeight="Medium" LineHeight="26" Foreground="{StaticResource HeadingInk}"
+                                                       TextWrapping="Wrap" Margin="0,12,0,0" />
+                                            <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,14,0,14" />
+                                            <ItemsControl x:Name="MainSenses" ItemTemplate="{StaticResource MainEditorialSenseRow}" />
+                                            <Button x:Name="MainMoreSenses" Style="{StaticResource QuietLinkBtn}" HorizontalAlignment="Left" Visibility="Collapsed" Click="ToggleSenses_Click" />
+                                        </StackPanel>
+
+                                        <!-- Mode 3: Single Sentence Top-to-Bottom Editorial Section -->
+                                        <StackPanel x:Name="SentenceCanvasSection" Visibility="Collapsed">
+                                            <TextBlock x:Name="SentenceTranslationText" FontFamily="{StaticResource InterfaceFont}"
+                                                       FontSize="17" FontWeight="Medium" LineHeight="28" LineStackingStrategy="BlockLineHeight"
+                                                       Foreground="{StaticResource HeadingInk}" TextWrapping="Wrap" />
+                                            <Border BorderBrush="{StaticResource QuoteBar}" BorderThickness="2,0,0,0" Padding="12,2,0,2" Margin="0,14,0,0">
+                                                <DockPanel>
+                                                    <Button x:Name="SpeakButton" DockPanel.Dock="Right" IsEnabled="False" Click="Speak_Click"
+                                                            Style="{StaticResource SpeakerButton}" Width="26" Height="24"
+                                                            Foreground="{StaticResource MutedInk}" VerticalAlignment="Top" Margin="8,0,0,0" ToolTip="朗读英文">
+                                                        <Path Style="{StaticResource Icon}" Stroke="{StaticResource MutedInk}" Width="14" Height="14" Data="{StaticResource SpeakerGlyph}" />
+                                                    </Button>
+                                                    <TextBlock x:Name="SentenceOriginalText" FontSize="13.5" LineHeight="22"
+                                                               Foreground="{StaticResource QuoteInk}" TextWrapping="Wrap" />
+                                                </DockPanel>
+                                            </Border>
+                                            <!-- Offline Local offline lexicon Key Expressions Bar -->
+                                            <StackPanel x:Name="MainKeywordSection" Visibility="Collapsed" Margin="0,18,0,0">
+                                                <TextBlock Text="关键表达（本地词典 · 点击切查）" FontSize="11.5" Foreground="{StaticResource WeakMetaInk}" Margin="0,0,0,8" />
+                                                <ItemsControl x:Name="MainKeywordChips">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Style="{StaticResource WorkbenchKeywordChip}" Click="MainKeywordChip_Click" Tag="{Binding Word}">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding Word}" FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}" />
+                                                                    <TextBlock Text="{Binding BriefGloss, StringFormat=' · {0}'}" Foreground="{StaticResource QuietPosInk}" />
+                                                                </StackPanel>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!-- Shared Isolated Warm-Paper Personal Note Container (UserNote Highest Protection) -->
+                                        <Border x:Name="MainUserNoteCard" Background="{StaticResource UserNoteSurface}"
+                                                BorderBrush="{StaticResource UserNoteBorder}" BorderThickness="1" CornerRadius="8" Margin="0,14,0,0">
+                                            <Border BorderBrush="{StaticResource UserNoteAccentBar}" BorderThickness="2,0,0,0" CornerRadius="7,0,0,7" Padding="14,11">
+                                                <StackPanel>
+                                                    <DockPanel Margin="0,0,0,6">
+                                                        <TextBlock x:Name="MainSaveState" DockPanel.Dock="Right" Text="Ctrl+Enter 保存 · 仅存本地" FontSize="11"
+                                                                   Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" />
+                                                        <TextBlock Text="我的眉批" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource UserNoteLabelInk}" />
+                                                    </DockPanel>
+                                                    <Border x:Name="MainNoteContextQuote" Visibility="Collapsed" BorderBrush="{StaticResource QuoteBar}"
+                                                            BorderThickness="2,0,0,0" Padding="9,1,0,1" Margin="0,0,0,8">
+                                                        <TextBlock x:Name="MainNoteContextText" FontSize="12.5" Foreground="{StaticResource QuoteInk}"
+                                                                   TextWrapping="Wrap" LineHeight="20" />
+                                                    </Border>
+                                                    <DockPanel>
+                                                        <Button x:Name="MainNoteSaveButton" DockPanel.Dock="Right" Content="保存" Click="MainSaveNote_Click"
+                                                                Style="{StaticResource SecondaryButton}" FontSize="12" Padding="10,4" MinHeight="28"
+                                                                Margin="8,0,0,0" VerticalAlignment="Bottom" />
+                                                        <Border Background="#CCFFFFFF" BorderBrush="{StaticResource UserNoteBorder}" BorderThickness="1"
+                                                                CornerRadius="6" Padding="9,6">
+                                                            <Grid>
+                                                                <TextBox x:Name="MainUserNoteBox" BorderThickness="0" Background="Transparent" FontSize="13"
+                                                                         Foreground="{StaticResource Ink}" AcceptsReturn="True" TextWrapping="Wrap"
+                                                                         MinHeight="24" MaxHeight="90" VerticalScrollBarVisibility="Auto"
+                                                                         PreviewKeyDown="MainUserNoteBox_PreviewKeyDown" AutomationProperties.Name="主窗口个人眉批" />
+                                                                <TextBlock Text="记下你自己的理解、例句或专业译法（永不被 AI 覆盖）…" FontSize="12"
+                                                                           Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Top" Margin="1,1,0,0"
+                                                                           IsHitTestVisible="False">
+                                                                    <TextBlock.Style><Style TargetType="TextBlock">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                        <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=MainUserNoteBox}" Value="">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger></Style.Triggers>
+                                                                    </Style></TextBlock.Style>
+                                                                </TextBlock>
+                                                            </Grid>
+                                                        </Border>
+                                                    </DockPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </Border>
+
+                                        <!-- Shared On-Demand Cool-Slate AI Contextual Side-Note Container -->
+                                        <StackPanel Margin="0,12,0,0">
+                                            <Button x:Name="MainAiTriggerButton" Content="✦ AI 语境边注 · 发送原文" Click="MainAiGenerate_Click"
+                                                    Style="{StaticResource QuietLinkBtn}" HorizontalAlignment="Left"
+                                                    Foreground="{StaticResource QuietPosInk}" ToolTip="点击后将原文、相关语境和译文发送给已配置的 AI 服务。此操作独立于联网翻译开关。" />
+                                            <Border x:Name="MainAiNoteCard" Visibility="Collapsed" Background="{StaticResource AiNoteSurface}"
+                                                    BorderBrush="{StaticResource AiNoteBorder}" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0">
+                                                <Border BorderBrush="{StaticResource AiNoteAccentBar}" BorderThickness="2,0,0,0" CornerRadius="7,0,0,7" Padding="14,11">
+                                                    <StackPanel>
+                                                        <DockPanel Margin="0,0,0,6">
+                                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                                <Button Content="重新生成" Click="MainAiRegenerate_Click" Style="{StaticResource QuietLinkBtn}" FontSize="11.5" />
+                                                                <Button Content="追问" Click="MainAiToggleFollowUp_Click" Style="{StaticResource QuietLinkBtn}" FontSize="11.5" Margin="4,0,0,0" />
+                                                            </StackPanel>
+                                                            <TextBlock x:Name="MainAiGlossaryBadge" Text="AI 语境边注 · 通用" FontSize="11.5" FontWeight="SemiBold"
+                                                                       Foreground="{StaticResource AiNoteLabelInk}" VerticalAlignment="Center" />
+                                                        </DockPanel>
+                                                        <TextBlock x:Name="MainAiNoteText" FontSize="13.5" LineHeight="22" Foreground="{StaticResource Ink}" TextWrapping="Wrap" />
+                                                        <StackPanel x:Name="MainAiFollowUpPanel" Visibility="Collapsed" Margin="0,10,0,0">
+                                                            <DockPanel>
+                                                                <Button DockPanel.Dock="Right" Content="发送" Click="MainAiFollowUpSend_Click"
+                                                                        Style="{StaticResource PrimaryButton}" FontSize="12" Padding="11,4" MinHeight="28" Margin="8,0,0,0" />
+                                                                <Border Background="#CCFFFFFF" BorderBrush="{StaticResource AiNoteBorder}" BorderThickness="1"
+                                                                        CornerRadius="6" Padding="8,4">
+                                                                    <TextBox x:Name="MainAiFollowUpInput" BorderThickness="0" Background="Transparent" FontSize="12.5"
+                                                                             Foreground="{StaticResource Ink}" PreviewKeyDown="MainAiFollowUpInput_PreviewKeyDown" />
+                                                                </Border>
+                                                            </DockPanel>
+                                                            <TextBlock x:Name="MainAiFollowUpAnswer" FontSize="13" LineHeight="21" Foreground="{StaticResource Ink}"
+                                                                       TextWrapping="Wrap" Margin="0,8,0,0" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Border>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <!-- Mode 4: Long Paragraph / Document Automatic 50:50 Split View -->
+                                <Grid x:Name="LongSplitCanvas" Grid.Row="1" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="0" Margin="24,16,20,16">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="28" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Button Content="整理换行" Click="LongCleanLines_Click" Style="{StaticResource QuietLinkBtn}" FontSize="11.5" />
+                                                <Button Content="重新翻译" Click="LongRetranslate_Click" Style="{StaticResource QuietLinkBtn}"
+                                                        FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}" Margin="6,0,0,0" />
+                                            </StackPanel>
+                                            <TextBlock Text="原文" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <TextBox x:Name="LongSourceBox" Grid.Row="1" Style="{StaticResource Editor}" FontSize="14.5"
+                                                 AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                                 AutomationProperties.Name="长文原文" />
+                                    </Grid>
+                                    <Border Grid.Column="1" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0" Padding="24,16,24,16">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="28" />
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                                <TextBlock x:Name="LongWordCountLabel" DockPanel.Dock="Right" FontSize="11.5"
+                                                           Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" />
+                                                <TextBlock Text="译文对照" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <ui:TranslationTextView x:Name="TranslationText" Grid.Row="1" FontSize="15" BorderThickness="0"
+                                                                    Background="Transparent" Foreground="{StaticResource Ink}" Padding="0,2,0,6"
+                                                                    VerticalScrollBarVisibility="Auto" AutomationProperties.Name="译文" />
+                                            <!-- Collapsible Personal Note for Long Paragraph -->
+                                            <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                                                <Button x:Name="LongNoteToggleBtn" Content="✎ 展开我的眉批 ▾" Click="LongNoteToggle_Click"
+                                                        Style="{StaticResource QuietLinkBtn}" HorizontalAlignment="Left" FontSize="12" />
+                                                <Border x:Name="LongNotePanel" Visibility="Collapsed" Background="{StaticResource UserNoteSurface}"
+                                                        BorderBrush="{StaticResource UserNoteBorder}" BorderThickness="1" CornerRadius="7" Margin="0,6,0,0">
+                                                    <Border BorderBrush="{StaticResource UserNoteAccentBar}" BorderThickness="2,0,0,0" Padding="10,8">
+                                                        <DockPanel>
+                                                            <TextBlock x:Name="LongSaveState" DockPanel.Dock="Bottom" Foreground="{StaticResource WeakMetaInk}" FontSize="11" />
+                                                            <Button DockPanel.Dock="Right" Content="保存" Click="LongSaveNote_Click"
+                                                                    Style="{StaticResource SecondaryButton}" FontSize="11.5" Padding="9,3" MinHeight="26" Margin="8,0,0,0" />
+                                                            <TextBox x:Name="LongUserNoteBox" PreviewKeyDown="MainUserNoteBox_PreviewKeyDown" BorderThickness="0" Background="Transparent" FontSize="12.5"
+                                                                     Foreground="{StaticResource Ink}" TextWrapping="Wrap" MaxHeight="64" />
+                                                        </DockPanel>
+                                                    </Border>
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Mode 5: OCR Recognition Linked Image + Editable Text Canvas -->
+                                <Grid x:Name="OcrCanvas" Grid.Row="1" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="44*" />
+                                        <ColumnDefinition Width="56*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid Grid.Column="0" Margin="20,16,18,16">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="32" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                                            <Button x:Name="MainStickyOcrButton" DockPanel.Dock="Right" Click="MainStickyOcr_Click"
+                                                    Style="{StaticResource SecondaryButton}" Padding="9,3" MinHeight="26"
+                                                    ToolTip="将截图钉为半透明描图便签，支持原图直选抠字">
+                                                <TextBlock Text="钉为描图便签" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}" />
+                                            </Button>
+                                            <TextBlock Text="原图预览" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <Border Grid.Row="1" Background="#F7F7F8" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="8">
+                                            <Image x:Name="OcrPreviewImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        </Border>
+                                    </Grid>
+                                    <Border Grid.Column="1" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0" Padding="20,16,24,16">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                                <Button DockPanel.Dock="Right" Content="重新翻译" Click="OcrRetranslate_Click"
+                                                        Style="{StaticResource QuietLinkBtn}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}" />
+                                                <TextBlock Text="识别原文（可编辑）" Style="{StaticResource FieldLabel}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <Border Grid.Row="1" Background="#F7F7F8" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="7" Padding="10,7" Margin="0,0,0,14">
+                                                <TextBox x:Name="OcrSourceBox" BorderThickness="0" Background="Transparent" FontSize="13.5"
+                                                         Foreground="{StaticResource Ink}" AcceptsReturn="True" TextWrapping="Wrap"
+                                                         MinHeight="56" MaxHeight="140" VerticalScrollBarVisibility="Auto" />
+                                            </Border>
+                                            <Grid Grid.Row="2">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="*" />
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Grid.Row="0" Text="译文" Style="{StaticResource FieldLabel}" Margin="0,0,0,6" />
+                                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                                    <TextBlock x:Name="OcrTranslationText" FontSize="15" LineHeight="24"
+                                                               Foreground="{StaticResource HeadingInk}" TextWrapping="Wrap" />
+                                                </ScrollViewer>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </TabItem>
+                <TabItem x:Name="FavoritesTab" AutomationProperties.Name="边注" ToolTip="边注知识库">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Path Style="{StaticResource Icon}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" Width="15" Height="15" HorizontalAlignment="Center" Data="M7 3 H17 Q19 3 19 5 V21 L12 16 L5 21 V5 Q5 3 7 3 Z M9 8 H15" />
+                            <TextBlock Text="边注" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <!-- 2.1 Side-Note Knowledge Base: Default List + Editorial Detail (Hairline Split, Pure #FFFFFF Canvas) -->
+                    <Border Background="#FFFFFF" CornerRadius="10,0,0,0">
+                        <DockPanel>
+                            <!-- Row 0: Compact Top Toolbar + Category Filter Strip -->
+                            <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="20,12,20,0">
+                                <StackPanel>
+                                    <!-- Main Toolbar Row -->
+                                    <DockPanel Margin="0,0,0,10">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                                            <Border Background="#F2F3F5" CornerRadius="6" Padding="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button x:Name="ViewListBtn" Content="列表" Style="{StaticResource ViewModeBtn}" Click="ViewList_Click" />
+                                                    <Button x:Name="ViewCardBtn" Content="卡片" Style="{StaticResource ViewModeBtn}" Click="ViewCard_Click" Margin="2,0,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Button x:Name="ExportMarkdownButton" Content="Markdown" Style="{StaticResource SecondaryButton}" FontSize="12"
+                                                    Click="ExportMarkdown_Click" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="导出全部收藏，含原句与个人眉批" />
+                                            <Button x:Name="ExportFavoritesButton" Content="导出 Anki TSV" ToolTip="导出全部收藏的原文、译文和语境。保留眉批请用 Markdown。" Style="{StaticResource SecondaryButton}" Background="{StaticResource AccentSoft}" BorderBrush="{StaticResource ControlLine}" BorderThickness="1" FontSize="12"
+                                                    Typography.NumeralAlignment="Tabular" Click="ExportFavorites_Click" VerticalAlignment="Center" Padding="11,4" MinHeight="27" />
+                                        </StackPanel>
+                                        <!-- Lightweight Search Box with Clear (×) -->
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" MaxWidth="320" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Background="#F7F7F8" BorderBrush="#18000000" BorderThickness="1" CornerRadius="7" Padding="10,4,6,4">
+                                                <DockPanel>
+                                                    <Button x:Name="FavoriteSearchClearBtn" DockPanel.Dock="Right" Click="FavoriteSearchClear_Click"
+                                                            Style="{StaticResource CardAction}" Width="20" Height="20" Visibility="Collapsed" ToolTip="清空搜索">
+                                                        <Path Style="{StaticResource Icon}" Width="8" Height="8" Data="M5 5 L19 19 M5 19 L19 5" />
+                                                    </Button>
+                                                    <Grid VerticalAlignment="Center">
+                                                        <TextBox x:Name="FavoriteSearch" BorderThickness="0" Background="Transparent" FontSize="12.5" Padding="0"
+                                                                 Foreground="{StaticResource HeadingInk}" AcceptsReturn="False" TextWrapping="NoWrap"
+                                                                 VerticalScrollBarVisibility="Hidden" AutomationProperties.Name="搜索边注与收藏"
+                                                                 TextChanged="Favorite_SearchChanged" />
+                                                        <TextBlock Text="搜索原文、释义、领域或眉批 (Ctrl+F)…" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{StaticResource WeakMetaInk}" IsHitTestVisible="False">
+                                                            <TextBlock.Style><Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=FavoriteSearch}" Value="">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger></Style.Triggers>
+                                                            </Style></TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Grid>
+                                                </DockPanel>
+                                            </Border>
+                                        </Grid>
+                                    </DockPanel>
+
+                                    <!-- Compact 5-Tab Category Filter Strip -->
+                                    <DockPanel>
+                                        <TextBlock x:Name="KbMatchCountText" DockPanel.Dock="Right" FontSize="11.5" Foreground="{StaticResource WeakMetaInk}"
+                                                   Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" Margin="8,0,0,4" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button x:Name="FilterAllBtn" Content="全部" Tag="All" Style="{StaticResource KbFilterBtn}" Click="KbFilter_Click" />
+                                            <Button x:Name="FilterWordBtn" Content="单词" Tag="Word" Style="{StaticResource KbFilterBtn}" Click="KbFilter_Click" />
+                                            <Button x:Name="FilterPhraseBtn" Content="短语" Tag="Phrase" Style="{StaticResource KbFilterBtn}" Click="KbFilter_Click" />
+                                            <Button x:Name="FilterSentenceBtn" Content="句子" Tag="Sentence" Style="{StaticResource KbFilterBtn}" Click="KbFilter_Click" />
+                                            <Button x:Name="FilterNoteBtn" Content="有眉批" Tag="HasNote" Style="{StaticResource KbFilterBtn}" Click="KbFilter_Click" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Export Completion Banner -->
+                            <Border x:Name="ExportNotice" DockPanel.Dock="Top" Margin="20,8,20,0" Padding="10,4" CornerRadius="6"
+                                    Background="#F4F5F7" BorderBrush="{StaticResource Line}" BorderThickness="1" Visibility="Collapsed">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="打开文件夹" Style="{StaticResource SecondaryButton}" FontSize="11.5" Click="OpenExportFolder_Click" />
+                                    <TextBlock x:Name="ExportNoticeText" FontSize="12" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular"
+                                               AutomationProperties.LiveSetting="Polite" />
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Main Body: Split List+Detail OR Full-Width Optional Card Grid OR Honest Empty/NoMatch States -->
+                            <Grid>
+                                <!-- Active Content Grid -->
+                                <Grid x:Name="KbContentGrid">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="KbListColumn" Width="36*" MinWidth="260" />
+                                        <ColumnDefinition x:Name="KbDetailColumn" Width="64*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Left Column: High-Density Hairline List (or Full-Width Card Grid) -->
+                                    <Border x:Name="FavoritesListShell" Grid.Column="0" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="0">
+                                        <ListBox x:Name="FavoritesList" ItemTemplate="{StaticResource KbListRowTemplate}"
+                                                 ItemsPanel="{StaticResource DirectoryStackPanel}" ItemContainerStyle="{StaticResource KbListItemStyle}"
+                                                 SelectionChanged="FavoritesList_SelectionChanged"
+                                                 MouseDoubleClick="OpenFavorite_Click" KeyDown="OpenListedEntry_KeyDown"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                 Background="Transparent" BorderThickness="0"
+                                                 AutomationProperties.Name="边注索引列表" Padding="0" />
+                                    </Border>
+
+                                    <!-- Right Column: Editorial Detail Canvas (64%, pure #FFFFFF, hairline left separator) -->
+                                    <Border x:Name="NoteInspectorPanel" Grid.Column="1" Background="#FFFFFF"
+                                            BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0" Padding="28,22,28,22">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+
+                                            <!-- Detail Header & Lightweight Actions -->
+                                            <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                                                <DockPanel>
+                                                    <StackPanel x:Name="InspectorActions" DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="16,0,0,0">
+                                                        <Button Content="在工作台打开 ↗" Click="OpenSelectedFavorite_Click"
+                                                                Style="{StaticResource QuietLinkBtn}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource HeadingInk}" />
+                                                        <Button x:Name="InspectorCopyBtn" Content="复制" Click="InspectorCopy_Click"
+                                                                Style="{StaticResource QuietLinkBtn}" FontSize="12" Margin="6,0,0,0" />
+                                                        <Button Content="取消收藏" Click="RemoveSelectedFavorite_Click"
+                                                                Style="{StaticResource QuietLinkBtn}" FontSize="12" Foreground="{StaticResource WeakMetaInk}" Margin="6,0,0,0" />
+                                                    </StackPanel>
+                                                    <Grid VerticalAlignment="Center" Margin="0,0,16,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <ScrollViewer x:Name="InspectorTitleScroll" Grid.Column="0" MaxHeight="120" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                            <TextBlock x:Name="InspectorHeadword" FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="SemiBold"
+                                                                   Foreground="{StaticResource HeadingInk}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                        </ScrollViewer>
+                                                        <Button x:Name="InspectorSpeakBtn" Grid.Column="1" Click="InspectorSpeak_Click" Style="{StaticResource SpeakerButton}"
+                                                                Width="26" Height="24" Foreground="{StaticResource MutedInk}" Margin="6,2,0,0" VerticalAlignment="Top" ToolTip="朗读英文">
+                                                            <Path Style="{StaticResource Icon}" Stroke="{StaticResource MutedInk}" Width="14" Height="14" Data="{StaticResource SpeakerGlyph}" />
+                                                        </Button>
+                                                    </Grid>
+                                                </DockPanel>
+                                                <WrapPanel Margin="0,4,0,0" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="InspectorIpa" FontFamily="{StaticResource InterfaceFont}" FontSize="12.5" TextWrapping="Wrap"
+                                                               Foreground="{StaticResource QuietPosInk}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                                    <Border x:Name="InspectorCountBadge" Background="{StaticResource AccentSoft}" CornerRadius="4" Padding="6,1" Margin="0,0,8,0">
+                                                        <TextBlock x:Name="InspectorCount" FontSize="11" Foreground="{StaticResource MutedInk}" Typography.NumeralAlignment="Tabular" />
+                                                    </Border>
+                                                    <TextBlock x:Name="InspectorMetaText" FontSize="11.5" Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" />
+                                                </WrapPanel>
+                                            </StackPanel>
+
+                                            <!-- Detail Scrollable Body -->
+                                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                <StackPanel>
+                                                    <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Margin="0,0,0,14" />
+
+                                                    <!-- Full Untruncated Dictionary Senses (Word / Phrase with offline lexicon) -->
+                                                    <ItemsControl x:Name="InspectorSenses" ItemTemplate="{StaticResource MainEditorialSenseRow}" Visibility="Collapsed" />
+                                                    <Button x:Name="InspectorMoreSenses" Style="{StaticResource QuietLinkBtn}" HorizontalAlignment="Left" Visibility="Collapsed" Click="ToggleSenses_Click" />
+
+                                                    <!-- Sentence / Non-Dictionary Translation + Original Quote -->
+                                                    <TextBlock x:Name="InspectorMeaning" FontSize="15.5" LineHeight="25" Foreground="{StaticResource HeadingInk}"
+                                                               TextWrapping="Wrap" Margin="0,0,0,12" />
+                                                    <Border x:Name="InspectorOriginalQuoteBox" Visibility="Collapsed" BorderBrush="{StaticResource QuoteBar}"
+                                                            BorderThickness="2,0,0,0" Padding="11,2,0,2" Margin="0,0,0,14">
+                                                        <TextBlock x:Name="InspectorOriginalQuote" FontSize="13" LineHeight="21" Foreground="{StaticResource QuoteInk}" TextWrapping="Wrap" />
+                                                    </Border>
+
+                                                    <!-- Saved Context Sentence (Word-Context-Note linkage) -->
+                                                    <StackPanel x:Name="InspectorContextBox" Visibility="Collapsed" Margin="0,2,0,14">
+                                                        <TextBlock Text="原句上下文" FontSize="11" Foreground="{StaticResource WeakMetaInk}" Margin="0,0,0,5" />
+                                                        <Border BorderBrush="{StaticResource QuoteBar}" BorderThickness="2,0,0,0" Padding="11,2,0,2">
+                                                            <TextBlock x:Name="InspectorContext" FontSize="13" LineHeight="21" Foreground="{StaticResource QuoteInk}" TextWrapping="Wrap" />
+                                                        </Border>
+                                                    </StackPanel>
+
+                                                    <!-- Isolated Warm-Paper Personal Margin Note Editor (UserNote Highest Protection) -->
+                                                    <Border Background="{StaticResource UserNoteSurface}" BorderBrush="{StaticResource UserNoteBorder}"
+                                                            BorderThickness="1" CornerRadius="8" Margin="0,4,0,8">
+                                                        <Border BorderBrush="{StaticResource UserNoteAccentBar}" BorderThickness="2,0,0,0" CornerRadius="7,0,0,7" Padding="14,11">
+                                                            <StackPanel>
+                                                                <DockPanel Margin="0,0,0,7">
+                                                                    <TextBlock x:Name="InspectorSaveState" Text="Ctrl+Enter 保存 · 仅存本地" DockPanel.Dock="Right" FontSize="11"
+                                                                               Foreground="{StaticResource WeakMetaInk}" VerticalAlignment="Center" />
+                                                                    <TextBlock Text="我的眉批" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource UserNoteLabelInk}" />
+                                                                </DockPanel>
+                                                                <Border Background="#CCFFFFFF" BorderBrush="{StaticResource UserNoteBorder}" BorderThickness="1"
+                                                                        CornerRadius="6" Padding="10,7">
+                                                                    <Grid>
+                                                                        <TextBox x:Name="InspectorNoteBox" BorderThickness="0" Background="Transparent" FontSize="13"
+                                                                                 Foreground="{StaticResource Ink}" TextWrapping="Wrap" AcceptsReturn="True"
+                                                                                 MinHeight="82" MaxHeight="160" VerticalScrollBarVisibility="Auto"
+                                                                                 LostFocus="InspectorNote_LostFocus"
+                                                                                 PreviewKeyDown="InspectorNoteBox_PreviewKeyDown"
+                                                                                 AutomationProperties.Name="个人眉批编辑框" />
+                                                                        <TextBlock Text="记录语感差异、领域用法或个人联想（Ctrl+Enter 立即保存，与浮窗双向同步）…" FontSize="12"
+                                                                                   Foreground="{StaticResource WeakMetaInk}" TextWrapping="Wrap" IsHitTestVisible="False">
+                                                                            <TextBlock.Style><Style TargetType="TextBlock">
+                                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                                                <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=InspectorNoteBox}" Value="">
+                                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                                </DataTrigger></Style.Triggers>
+                                                                            </Style></TextBlock.Style>
+                                                                        </TextBlock>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </Border>
+                                                </StackPanel>
+                                            </ScrollViewer>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Honest Empty State (Zero saved notes in library) -->
+                                <StackPanel x:Name="KbEmptyState" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-24,0,0">
+                                    <TextBlock x:Name="FavoriteEmptyText" Text="尚无收藏或个人眉批" FontFamily="{StaticResource DisplayFont}" FontSize="16"
+                                               FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="查词后点星号收藏，或写下眉批并保存，就能在这里找到。" FontSize="12.5"
+                                               Foreground="{StaticResource QuietPosInk}" Margin="0,6,0,16" HorizontalAlignment="Center" />
+                                    <Button Content="前往工作台" Click="GoToWorkbench_Click" Style="{StaticResource SecondaryButton}"
+                                            HorizontalAlignment="Center" Padding="14,5" FontSize="12.5" />
+                                </StackPanel>
+
+                                <!-- Zero-Match Search / Filter State with One-Click Reset -->
+                                <StackPanel x:Name="KbNoMatchState" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-24,0,0">
+                                    <TextBlock Text="未找到匹配的边注" FontFamily="{StaticResource DisplayFont}" FontSize="15.5"
+                                               FontWeight="SemiBold" Foreground="{StaticResource HeadingInk}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="可尝试调整关键词或切换分类筛选标签。" FontSize="12.5"
+                                               Foreground="{StaticResource QuietPosInk}" Margin="0,6,0,14" HorizontalAlignment="Center" />
+                                    <Button x:Name="ResetKbFiltersButton" Content="重置筛选" Click="ResetKbFilters_Click"
+                                            HorizontalAlignment="Center" Padding="14,5" FontSize="12.5" BorderThickness="1">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                                                <Setter Property="BorderBrush" Value="{StaticResource ControlHoverLine}" />
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{StaticResource WeakMetaInk}" />
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                </TabItem>
+                <TabItem x:Name="HistoryTab" AutomationProperties.Name="历史" ToolTip="历史">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Path Style="{StaticResource Icon}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" Width="15" Height="15" HorizontalAlignment="Center" Data="M3 10 A9 9 0 1 1 6 19 M3 4 V10 H9 M12 7 V12 L16 14" />
+                            <TextBlock Text="历史" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Border Background="{StaticResource WorkbenchCanvas}" Padding="22,14,22,10">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <Button x:Name="ClearHistoryButton" DockPanel.Dock="Right" Content="清空历史" Click="ClearHistory_Click"
+                                    Style="{StaticResource SecondaryButton}" Foreground="{StaticResource MutedInk}" Margin="8,0,0,0" />
+                            <Popup x:Name="ClearHistoryConfirm" DockPanel.Dock="Right" PlacementTarget="{Binding ElementName=ClearHistoryButton}"
+                                   Placement="Bottom" StaysOpen="False" AllowsTransparency="True" VerticalOffset="5">
+                                <Border Background="{StaticResource CardPaper}" BorderBrush="{StaticResource FloatingBorder}" BorderThickness="1" CornerRadius="10"
+                                        Padding="14,10,14,8" Width="215" TextElement.FontFamily="{StaticResource InterfaceFont}" TextElement.Foreground="{StaticResource Ink}">
+                                    <Border.Effect><DropShadowEffect Color="#CC000000" BlurRadius="24" ShadowDepth="6" Opacity="0.72" /></Border.Effect>
+                                    <StackPanel>
+                                        <TextBlock Text="清空本机翻译历史？" Style="{StaticResource FieldLabel}" />
+                                        <TextBlock x:Name="HistoryNoteWarning" Text="仅存于历史的个人眉批也会删除，无法撤销。"
+                                                   Visibility="Collapsed" TextWrapping="Wrap" Margin="0,5,0,0" Style="{StaticResource SecondaryText}" />
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                            <Button Content="取消" Click="CancelClearHistory_Click" Style="{StaticResource SecondaryButton}" />
+                                            <Button Content="清空" Click="ConfirmClearHistory_Click" Style="{StaticResource SecondaryButton}"
+                                                    Background="{StaticResource SubtleControlBackground}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Popup>
+                            <Border Background="{StaticResource CardPaper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="10,5">
+                                <Grid>
+                                    <TextBox x:Name="HistorySearch" Style="{StaticResource Editor}" FontSize="13" Padding="1,0"
+                                             AcceptsReturn="False" TextWrapping="NoWrap" VerticalScrollBarVisibility="Hidden"
+                                             AutomationProperties.Name="搜索历史" TextChanged="History_SearchChanged" />
+                                    <TextBlock Text="搜索原文、释义、领域或眉批 (Ctrl+F)…" Foreground="{StaticResource QuietPosInk}" FontSize="13" IsHitTestVisible="False" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                        <TextBlock.Style><Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=HistorySearch}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger></Style.Triggers>
+                                        </Style></TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+                        </DockPanel>
+                        <Border BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Background="{StaticResource CardPaper}">
+                            <Grid>
+                                <ListBox x:Name="HistoryList" ItemTemplate="{StaticResource HistoryTranslation}" ItemContainerStyle="{StaticResource HistoryItem}" MouseDoubleClick="OpenHistory_Click"
+                                         KeyDown="OpenListedEntry_KeyDown" AutomationProperties.Name="历史列表" VirtualizingPanel.IsVirtualizingWhenGrouping="True">
+                                    <ListBox.GroupStyle>
+                                        <GroupStyle>
+                                            <GroupStyle.HeaderTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource SecondaryText}" FontWeight="SemiBold" Margin="14,10,0,4" />
+                                                </DataTemplate>
+                                            </GroupStyle.HeaderTemplate>
+                                        </GroupStyle>
+                                    </ListBox.GroupStyle>
+                                </ListBox>
+                                <TextBlock x:Name="HistoryEmptyText" Text="暂无翻译历史。" Foreground="{StaticResource MutedInk}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                                    <TextBlock.Style><Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers><DataTrigger Binding="{Binding HasItems, ElementName=HistoryList}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger></Style.Triggers>
+                                    </Style></TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </DockPanel>
+                    </Border>
+                </TabItem>
+                <TabItem x:Name="SettingsTab" Visibility="Collapsed" AutomationProperties.Name="设置" ToolTip="设置">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                            <Path Style="{StaticResource Icon}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" Width="15" Height="15" HorizontalAlignment="Center" Data="M3 7 H7 M13 7 H21 M3 17 H12 M18 17 H21 M7 7 A3 3 0 1 0 13 7 A3 3 0 1 0 7 7 M12 17 A3 3 0 1 0 18 17 A3 3 0 1 0 12 17" />
+                            <TextBlock Text="设置" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Border Background="{StaticResource WorkbenchCanvas}" Padding="22,12,22,10">
+                    <DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <Grid Margin="0,0,12,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="600" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                <Border Style="{StaticResource SettingGroup}">
+                                    <StackPanel>
+                                        <TextBlock Text="快捷键" Style="{StaticResource SectionHeading}" />
+                                        <DockPanel>
+                                            <Button x:Name="SelectionHotkeyButton" DockPanel.Dock="Right" ContentTemplate="{StaticResource Keycaps}"
+                                                    Style="{StaticResource SecondaryButton}" Padding="0" Click="EditSelectionHotkey_Click" ToolTip="修改划词快捷键" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="划词翻译" />
+                                                <TextBlock Text="翻译其他应用中选中的文字" Style="{StaticResource SecondaryText}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <TextBlock x:Name="SelectionHotkeyError" Style="{StaticResource SecondaryText}" Visibility="Collapsed"
+                                                   Margin="0,3,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                        <DockPanel Margin="0,7,0,0">
+                                            <Button x:Name="CaptureHotkeyButton" DockPanel.Dock="Right" ContentTemplate="{StaticResource Keycaps}"
+                                                    Style="{StaticResource SecondaryButton}" Padding="0" Click="EditCaptureHotkey_Click" ToolTip="修改截图快捷键" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="框选截图翻译" />
+                                                <TextBlock Text="框选屏幕区域后识别并翻译" Style="{StaticResource SecondaryText}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <TextBlock x:Name="CaptureHotkeyError" Style="{StaticResource SecondaryText}" Visibility="Collapsed"
+                                                   Margin="0,3,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                        <DockPanel Margin="0,7,0,0">
+                                            <Button x:Name="RewriteHotkeyButton" DockPanel.Dock="Right" ContentTemplate="{StaticResource Keycaps}"
+                                                    Style="{StaticResource SecondaryButton}" Padding="0" Click="EditRewriteHotkey_Click" ToolTip="修改双语写作预览快捷键" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="双语写作预览" />
+                                                <TextBlock Text="需联网并先选中文字。预览后可复制，原文不自动替换。" Style="{StaticResource SecondaryText}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <TextBlock x:Name="RewriteHotkeyError" Style="{StaticResource SecondaryText}" Visibility="Collapsed"
+                                                   Margin="0,3,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                                        <CheckBox x:Name="TripleSpaceBox" Style="{StaticResource SettingSwitch}"
+                                                  Content="连按三次空格预览选区英译（默认关闭，需联网）"
+                                                  Margin="0,7,0,0" Click="TripleSpaceSetting_Click"
+                                                  ToolTip="会将选区发给配置的 AI 或 MyMemory。检测到输入法组字时跳过。" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SettingGroup}">
+                                    <StackPanel>
+                                        <TextBlock Text="识别与文本" Style="{StaticResource SectionHeading}" />
+                                        <DockPanel><ComboBox x:Name="OcrLanguageBox" DockPanel.Dock="Right" MinWidth="145" Height="30" SelectionChanged="OcrLanguage_Changed"
+                                                   DisplayMemberPath="Name" SelectedValuePath="Tag" AutomationProperties.Name="OCR 识别语言" /><TextBlock Text="识别语言" VerticalAlignment="Center" /></DockPanel>
+                                        <CheckBox x:Name="JoinLinesBox" Style="{StaticResource SettingSwitch}" Content="自动合并段内换行"
+                                                  Margin="0,5,0,0" Click="JoinLinesSetting_Click" ToolTip="翻译前整理换行，保留原文中的段落分隔" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SettingGroup}">
+                                    <StackPanel>
+                                        <TextBlock Text="记录与窗口" Style="{StaticResource SectionHeading}" />
+                                        <CheckBox x:Name="RecordHistoryBox" Style="{StaticResource SettingSwitch}" Content="记录翻译历史" Click="HistorySetting_Click" />
+                                        <CheckBox x:Name="PinWindowBox" Style="{StaticResource SettingSwitch}" Content="主窗口始终置顶" Click="PinSetting_Click" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="AiSettingsGroup" Style="{StaticResource SettingGroup}">
+                                    <StackPanel>
+                                        <TextBlock Text="AI 语境边注（可选）" Style="{StaticResource SectionHeading}" />
+                                        <TextBlock Text="点击 AI 边注或追问会发送原文、相关语境、译文或问题，独立于普通翻译开关。启用联网后，写作预览（含已开启的三空格触发）优先把选区发送到此服务。密钥用 Windows DPAPI 保存，换地址须重填。"
+                                                   Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                        <DockPanel Margin="0,0,0,7">
+                                            <ComboBox x:Name="GlossaryDomainBox" DockPanel.Dock="Right" MinWidth="165" Height="30"
+                                                      DisplayMemberPath="DisplayName" SelectedValuePath="Id"
+                                                      SelectionChanged="GlossaryDomain_Changed" AutomationProperties.Name="领域术语表" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="领域术语表" />
+                                                <TextBlock Text="影响语境边注与追问的专业术语偏好" Style="{StaticResource SecondaryText}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Grid Margin="0,4,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="86" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Base URL" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" />
+                                            <Border Grid.Column="1" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="7,4">
+                                                <TextBox x:Name="AiBaseUrlBox" BorderThickness="0" Background="Transparent" FontSize="12.5" FontFamily="Consolas, Segoe UI"
+                                                         Foreground="{StaticResource Ink}" AutomationProperties.Name="AI Base URL" />
+                                            </Border>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="86" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Model" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" />
+                                            <Border Grid.Column="1" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="7,4">
+                                                <TextBox x:Name="AiModelBox" BorderThickness="0" Background="Transparent" FontSize="12.5" FontFamily="Consolas, Segoe UI"
+                                                         Foreground="{StaticResource Ink}" AutomationProperties.Name="AI Model" />
+                                            </Border>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="86" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                            <TextBlock Text="API Key" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" />
+                                            <Border Grid.Column="1" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="7,4">
+                                                <PasswordBox x:Name="AiApiKeyBox" BorderThickness="0" Background="Transparent" FontSize="12.5"
+                                                             Foreground="{StaticResource Ink}" AutomationProperties.Name="AI API Key" />
+                                            </Border>
+                                        </Grid>
+                                        <DockPanel Margin="0,2,0,0">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Button x:Name="ClearAiKeyButton" Content="清除 Key" Click="ClearAiKey_Click"
+                                                        Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
+                                                <Button x:Name="SaveAiSettingsButton" Content="保存 AI 配置" Click="SaveAiSettings_Click"
+                                                        Style="{StaticResource PrimaryButton}" Padding="11,4" MinHeight="28" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="AiKeyStatusText" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource SettingGroup}">
+                                    <DockPanel><Button x:Name="SettingsExportButton" DockPanel.Dock="Right" Content="导出 Anki TSV" Click="ExportFavorites_Click"
+                                                       Style="{StaticResource SecondaryButton}" Background="{StaticResource SubtleControlBackground}"
+                                                       BorderBrush="{StaticResource Line}" Typography.NumeralAlignment="Tabular" />
+                                        <StackPanel><TextBlock Text="生词本" Style="{StaticResource SectionHeading}" /><TextBlock Text="导出收藏的原文和译文" Style="{StaticResource SecondaryText}" /></StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <Border Style="{StaticResource SettingGroup}">
+                                    <DockPanel>
+                                        <Button x:Name="ViewLicensesButton" DockPanel.Dock="Right" Content="查看开源许可" Click="ViewLicenses_Click"
+                                                Style="{StaticResource SecondaryButton}" Background="{StaticResource SubtleControlBackground}"
+                                                BorderBrush="{StaticResource Line}" VerticalAlignment="Center" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="关于与开源许可" Style="{StaticResource SectionHeading}" />
+                                            <TextBlock Text="阅读工作台 · 2.2 预览版 · 第三方资源声明" Style="{StaticResource SecondaryText}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+                    </DockPanel>
+                    </Border>
+                </TabItem>
+            </TabControl>
+            <Border Grid.Row="1" Grid.RowSpan="2" VerticalAlignment="Bottom" HorizontalAlignment="Left" Width="64" Padding="8,2,8,8">
+                <Button x:Name="SettingsNavButton" Click="SettingsNav_Click" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                        ToolTip="设置（快捷键、OCR 语言、AI 边注与术语表）" AutomationProperties.Name="设置">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="NavFace" Padding="2,7" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent" Background="Transparent">
+                                <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                                    <Path x:Name="NavIcon" Style="{StaticResource Icon}" Stroke="{StaticResource MutedInk}" Width="15" Height="15" HorizontalAlignment="Center"
+                                          Data="M3 7 H7 M13 7 H21 M3 17 H12 M18 17 H21 M7 7 A3 3 0 1 0 13 7 A3 3 0 1 0 7 7 M12 17 A3 3 0 1 0 18 17 A3 3 0 1 0 12 17" />
+                                    <TextBlock x:Name="NavText" Text="设置" FontSize="10.5" Foreground="{StaticResource MutedInk}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="NavFace" Property="Background" Value="#10000000" />
+                                    <Setter TargetName="NavIcon" Property="Stroke" Value="{StaticResource HeadingInk}" />
+                                    <Setter TargetName="NavText" Property="Foreground" Value="{StaticResource HeadingInk}" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsSelected, ElementName=SettingsTab}" Value="True">
+                                    <Setter TargetName="NavFace" Property="Background" Value="{StaticResource GlassSelection}" />
+                                    <Setter TargetName="NavFace" Property="BorderBrush" Value="{StaticResource GlassEdge}" />
+                                    <Setter TargetName="NavIcon" Property="Stroke" Value="{StaticResource Accent}" />
+                                    <Setter TargetName="NavText" Property="Foreground" Value="{StaticResource Accent}" />
+                                    <Setter TargetName="NavText" Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Border>
+            <Border x:Name="BottomStatusBar" Grid.Row="2" Margin="64,0,0,0" MinHeight="32" Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+                <TextBlock x:Name="StatusText" Style="{StaticResource SecondaryText}" FontSize="11.5" VerticalAlignment="Center"
+                           Typography.NumeralAlignment="Tabular" TextWrapping="Wrap" Margin="24,4,24,4" AutomationProperties.LiveSetting="Polite" />
+            </Border>
+
+            <!-- Keep the list opaque so the underlying article cannot show through labels. -->
+            <Grid x:Name="CommandPaletteOverlay" Grid.RowSpan="3" Visibility="Collapsed" Background="#28000000"
+                  MouseLeftButtonDown="PaletteScrim_MouseDown">
+                <Border Width="492" MaxHeight="400" VerticalAlignment="Top" Margin="0,60,0,0" HorizontalAlignment="Center"
+                        Background="{StaticResource Paper}" BorderBrush="{StaticResource FloatingBorder}"
+                        BorderThickness="1" CornerRadius="12" MouseLeftButtonDown="PaletteCard_MouseDown">
+                    <Border.Effect><DropShadowEffect Color="#33000000" BlurRadius="36" ShadowDepth="12" Opacity="0.32" /></Border.Effect>
+                    <Border CornerRadius="11" BorderBrush="#99FFFFFF" BorderThickness="0,1,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Background="{StaticResource CardHeaderBg}" BorderBrush="{StaticResource CardHeaderLine}"
+                                    BorderThickness="0,0,0,1" CornerRadius="11,11,0,0" Padding="14,10">
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Background="{StaticResource CardPaper}" BorderBrush="{StaticResource SegmentActiveBorder}"
+                                            BorderThickness="1" CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
+                                        <TextBlock Text="Esc" FontFamily="{StaticResource DisplayFont}" FontSize="10.5" Foreground="{StaticResource QuietPosInk}" />
+                                    </Border>
+                                    <Grid Margin="0,0,10,0">
+                                        <TextBox x:Name="PaletteSearchBox" BorderThickness="0" Background="Transparent" FontSize="14"
+                                                 Foreground="{StaticResource Ink}" VerticalAlignment="Center"
+                                                 TextChanged="PaletteSearch_TextChanged" PreviewKeyDown="PaletteSearch_PreviewKeyDown"
+                                                 AutomationProperties.Name="命令面板搜索框" />
+                                        <TextBlock Text="输入命令、拼音首字母或边注关键词…" FontSize="13.5" Foreground="{StaticResource QuietPosInk}"
+                                                   VerticalAlignment="Center" IsHitTestVisible="False">
+                                            <TextBlock.Style><Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=PaletteSearchBox}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger></Style.Triggers>
+                                            </Style></TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                            <ListBox x:Name="PaletteList" Grid.Row="1" MaxHeight="288" Padding="8,8"
+                                     ScrollViewer.CanContentScroll="True"
+                                     MouseDoubleClick="PaletteList_DoubleClick" PreviewKeyDown="PaletteSearch_PreviewKeyDown"
+                                     AutomationProperties.Name="命令列表">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Height" Value="34" />
+                                        <Setter Property="Padding" Value="10,0" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                        <Setter Property="Cursor" Value="Hand" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Row" CornerRadius="7" Padding="{TemplateBinding Padding}" Background="Transparent">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Row" Property="Background" Value="{StaticResource Hover}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Row" Property="Background" Value="{StaticResource Accent}" />
+                                                            <Setter Property="Foreground" Value="White" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding ShortcutHint}" FontFamily="{StaticResource InterfaceFont}"
+                                                       FontSize="11" Opacity="0.72" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Category}" FontSize="11" Opacity="0.68" Width="46" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="Normal" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <Border Grid.Row="2" BorderBrush="{StaticResource CardHeaderLine}" BorderThickness="0,1,0,0" Padding="14,6">
+                                <TextBlock Text="↑↓ 选择  ·  Enter 执行  ·  支持中英文与拼音首字母（如 jz / md / ocr）"
+                                           FontSize="11" Foreground="{StaticResource QuietPosInk}" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

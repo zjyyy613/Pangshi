@@ -1,0 +1,66 @@
+本地词典数据来源与许可 · Dictionary attributions
+
+此说明随源文件和程序内嵌。各数据层保留各自的许可条件。未获得任何上游背书。
+词表为 UTF-8、制表符分栏、gzip 压缩。释义表前两栏是词头、释义。第三栏如有，表示原页地址、简体词头或同义词集编号。词形表前三栏是拼写、原形、语法类别。应用不会自动访问这些地址。
+各层独立存放。词头、义项和词形经过筛选、重排与去重。词形匹配提供可能的语法解释，不能确定上下文中的实际含义。
+
+1. WikDict.tsv.gz
+English-中文 (Zhōngwén) FreeDict+WikDict dictionary, edition 2026.11.26.
+Publisher and maintainer: Karl Bartel. WikDict, built from Wiktionary contributors via DBnary.
+https://www.wikdict.com/page/download
+https://download.wikdict.com/dictionaries/tei/recommended/eng-zho.tei
+https://kaiko.getalp.org/about-dbnary/
+Sources and contributor histories: see the page URLs in column 3 and each page's History tab.
+https://en.wiktionary.org/wiki/WORD (replace WORD with the original headword)
+Modified for local lookup: extracted English headwords, parts of speech and Chinese equivalents, simplified Chinese characters, removed duplicate forms and reformatted. No examples, recordings or illustrations.
+Adapted data under CC BY-SA 4.0 International. https://creativecommons.org/licenses/by-sa/4.0/
+
+2. CedictReverse.tsv.gz
+CC-CEDICT contributors. Published by MDBG. Export 2026-12-19T04:38:49Z.
+Referenced work: CEDICT - Copyright (C) 1997, 1998 Paul Andrew Denisowski
+https://www.mdbg.net/chinese/dictionary?page=cedict
+https://cc-cedict.org/wiki/
+Modified for reverse lookup: exact one-word equivalents, standalone infinitives and pairs of separately marked infinitives. Selected software and computing equivalents retain a domain marker. Simplified headwords filtered, reordered and grouped. This reverse index can be ambiguous.
+Adapted data under CC BY-SA 4.0 International. https://creativecommons.org/licenses/by-sa/4.0/
+
+Retain attribution, license, source details and changes for both adapted datasets. Further adaptations must respect ShareAlike. Do not impose additional restrictions. No warranties. Full terms in BY-SA-LICENSE.txt.
+
+3. Synsets.tsv.gz
+Open Multilingual Wordnet v1.4. Linked English and Mandarin lemmas by shared synset identifier, normalized separators, filtered by headword and part of speech. Not full glosses. Source files and licenses:
+https://github.com/omwn/omw-data/tree/23d8eb6f995125d4b74b7b9255275c98ffe0a887/wns/eng
+https://github.com/omwn/omw-data/tree/23d8eb6f995125d4b74b7b9255275c98ffe0a887/wns/cow
+Preserve both WordNet-LICENSE.txt and COW-LICENSE.txt including all notices, disclaimers and name-use restrictions in every copy, including internal changes.
+
+4. Reading.tsv.gz
+Internal editorial sample for this prototype, including AI-drafted reading, architecture and computing entries. Review and owner authorization pending. No public license granted for this layer.
+
+5. en_US.txt.gz
+US pronunciations from ipa-dict by dohliam, via cmudict-ipa and CMUdict. Data unchanged.
+https://github.com/open-dict-data/ipa-dict/blob/44accfb5b0c4c7c146e666c9c7161a5b66e61720/data/en_US.txt
+Retain IPA-DICT-LICENSE.txt, CMUDICT-IPA-LICENSE.txt and CMUDICT-LICENSE.txt.
+
+6. ZhWiki.tsv.gz
+Chinese Wiktionary contributors via Kaikki.org and Wiktextract. Source page and author history for each headword via column 3 (History tab).
+https://zh.wiktionary.org/wiki/WORD (replace WORD with the original headword)
+https://kaikki.org/zhwiktionary/
+https://kaikki.org/dictionary/rawdata.html
+https://kaikki.org/dictionary/downloads/zh/zh-extract.jsonl.gz
+Raw archive Last-Modified 2026-10-30 UTC. SHA-256 30f175aa641b204c43755e942a6e97d38cf5e93d7815ce1e2475e68c068b82c0
+Only short Chinese equivalents of English headwords. Selected by word class, filtered, simplified, split, ranked and grouped. No media, examples or quotations.
+Adapted text under CC BY-SA 4.0 International. https://creativecommons.org/licenses/by-sa/4.0/
+Retain credits, terms, URLs, author histories and change notices. Share adaptations under compatible ShareAlike terms. Full license in BY-SA-LICENSE.txt.
+
+7. UniMorph.tsv.gz
+UniMorph English (eng) contributors and Wiktionary contributors.
+https://github.com/unimorph/eng/tree/66e0e9e8e2dcd196da081a25a48e5c1fe3d8b49b
+Filtered forms from eng, reversed surface/base direction, grouped grammatical tags and removed ambiguous links. Column 4 provides lemma links and contributor histories.
+Adapted form data under CC BY-SA 3.0 Unported. https://creativecommons.org/licenses/by-sa/3.0/
+Retain attribution and modification history. Share adaptations alike. No additional restrictions or endorsement. Full legal code in UNIMORPH-LICENSE.txt.
+
+8. WordNet.tsv.gz, Attested.tsv.gz and ordering in Synsets.tsv.gz
+WordNet 3.0 by Princeton University, supplied through NLTK Data. The original English WordNet license and notices are included in WordNet-LICENSE.txt.
+https://wordnet.princeton.edu/license-and-commercial-use
+https://github.com/nltk/nltk_data/blob/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/wordnet.zip
+Filtered morphology exceptions, consulted index order and tagged senses. Regular candidate spellings in Attested were checked against the original English pronunciation inventory in section 5 and WordNet lemmas. These links are heuristics. Retain all WordNet and pronunciation notices.
+
+These notices apply independently of any future software license. When redistributing exported dictionary material, retain applicable notices and attribution.

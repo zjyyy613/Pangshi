@@ -1,0 +1,44 @@
+<Window x:ClassModifier="internal" x:Class="WTG0.SelectionProbe.UI.DraftReview"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="阅读工作台 · 个人眉批" Width="474" Height="410" MinWidth="460" MinHeight="376"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="{DynamicResource Paper}"
+        FontFamily="{DynamicResource InterfaceFont}" Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="TranslatorTheme.xaml" /></ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Border Padding="22,16,22,18" Background="{StaticResource Paper}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="*" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="1.35*" /><RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="Prompt" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <ComboBox x:Name="Entries" Grid.Row="1" Margin="0,10,0,2" Height="30"
+                  MaxDropDownHeight="180" SelectionChanged="SelectDraft" AutomationProperties.Name="选择眉批草稿">
+            <ComboBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Label}" MaxWidth="360" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Row="2" Text="正式眉批" Margin="0,10,0,5" FontSize="12" Foreground="{StaticResource MutedInk}" />
+        <TextBox x:Name="Saved" Grid.Row="3" TextWrapping="Wrap" IsReadOnly="True" Padding="9,6"
+                 VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" BorderBrush="{StaticResource Line}" />
+        <TextBlock x:Name="Stamp" Grid.Row="4" Margin="0,10,0,5" FontSize="12" Foreground="{StaticResource UserNoteLabelInk}" />
+        <TextBox x:Name="Preview" Grid.Row="5" TextWrapping="Wrap" IsReadOnly="True" Padding="9,6"
+                 VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Background="{StaticResource UserNoteSurface}"
+                 BorderBrush="{StaticResource UserNoteBorder}" />
+        <DockPanel Grid.Row="6" Margin="0,16,0,0" LastChildFill="False">
+            <Button x:Name="DiscardButton" Content="放弃修改" Style="{StaticResource SecondaryButton}" Click="Discard_Click" />
+            <Button x:Name="Accept" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Click="Accept_Click" />
+            <Button x:Name="Keep" DockPanel.Dock="Right" Content="保留草稿" Style="{StaticResource SecondaryButton}"
+                    Margin="0,0,8,0" Click="Keep_Click" />
+            <Button Content="取消" DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" IsCancel="True" />
+        </DockPanel>
+    </Grid>
+    </Border>
+</Window>

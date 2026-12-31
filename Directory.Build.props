@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep paths from independent Windows builds out of compiler-generated names and symbols. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' and '$(PathMap)' == ''">
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildThisFileDirectory.Replace(',', ',,').Replace('=', '=='))=/_/</PathMap>
+  </PropertyGroup>
+</Project>

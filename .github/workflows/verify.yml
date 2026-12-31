@@ -1,0 +1,23 @@
+name: Windows checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    # Keep hosted runs opt-in for private previews.
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Release build, offline smoke, WPF and draft recovery
+        shell: pwsh
+        run: .\tools\Test-ReleaseGate.ps1
+      - name: Check the standalone Windows package
+        shell: pwsh
+        run: .\tools\Build-Preview.ps1 -Destination "$env:RUNNER_TEMP\Pangshi-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"

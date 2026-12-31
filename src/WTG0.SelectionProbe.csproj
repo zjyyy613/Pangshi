@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>WTG0.SelectionProbe</AssemblyName>
+    <RootNamespace>WTG0.SelectionProbe</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>阅读工作台</Product>
+    <Version>2.2.0-preview.1</Version>
+    <FileVersion>2.2.0.0</FileVersion>
+    <Description>阅读工作台 · 离线查词与个人眉批</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Smoke" />
+    <EmbeddedResource Include="Data\en_US.txt.gz" LogicalName="EnglishIpa" />
+    <EmbeddedResource Include="Data\Reading.tsv.gz" LogicalName="EnglishDefinitions.Reading" />
+    <EmbeddedResource Include="Data\ZhWiki.tsv.gz" LogicalName="EnglishDefinitions.ZhWiki" />
+    <EmbeddedResource Include="Data\WordNet.tsv.gz" LogicalName="EnglishForms.WordNet" />
+    <EmbeddedResource Include="Data\UniMorph.tsv.gz" LogicalName="EnglishForms.UniMorph" />
+    <EmbeddedResource Include="Data\Attested.tsv.gz" LogicalName="EnglishForms.Attested" />
+    <EmbeddedResource Include="Data\WikDict.tsv.gz" LogicalName="EnglishDefinitions.WikDict" />
+    <EmbeddedResource Include="Data\CedictReverse.tsv.gz" LogicalName="EnglishDefinitions.CedictReverse" />
+    <EmbeddedResource Include="Data\Synsets.tsv.gz" LogicalName="EnglishDefinitions.Synsets" />
+    <EmbeddedResource Include="Data\SOURCES-LICENSE.txt" LogicalName="License.Sources" />
+    <EmbeddedResource Include="Data\BY-SA-LICENSE.txt" LogicalName="License.ShareAlike" />
+    <EmbeddedResource Include="Data\UNIMORPH-LICENSE.txt" LogicalName="License.UniMorph" />
+    <EmbeddedResource Include="Data\WordNet-LICENSE.txt" LogicalName="License.WordNet" />
+    <EmbeddedResource Include="Data\COW-LICENSE.txt" LogicalName="License.COW" />
+    <EmbeddedResource Include="Data\IPA-DICT-LICENSE.txt" LogicalName="License.IpaDict" />
+    <EmbeddedResource Include="Data\CMUDICT-IPA-LICENSE.txt" LogicalName="License.CmuDictIpa" />
+    <EmbeddedResource Include="Data\CMUDICT-LICENSE.txt" LogicalName="License.CmuDict" />
+    <EmbeddedResource Include="$(RuntimeNoticePath)" LogicalName="License.Runtime" Condition="'$(RuntimeNoticePath)' != ''" />
+    <None Update="Data\*-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
