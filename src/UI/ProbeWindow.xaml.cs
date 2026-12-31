@@ -1631,6 +1631,7 @@ public partial class ProbeWindow : Window
     {
         var viewer = new Window
         {
+            Icon = App.WindowIcon,
             Owner = this,
             Title = "关于阅读工作台与开源许可",
             Width = 540,

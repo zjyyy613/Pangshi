@@ -6,7 +6,7 @@ $source=Join-Path $work src
 $run=Join-Path $work empty
 New-Item -ItemType Directory $source,$run|Out-Null
 Copy-Item -LiteralPath (Join-Path $Root 'TERMS.md') -Destination $work
-foreach($item in 'Core','Data','UI','app.manifest','App.xaml','App.xaml.cs','WTG0.SelectionProbe.csproj'){
+foreach($item in 'Assets','Core','Data','UI','app.manifest','App.xaml','App.xaml.cs','WTG0.SelectionProbe.csproj'){
     Copy-Item -LiteralPath (Join-Path $Root "src/$item") -Destination $source -Recurse
 }
 $app=Join-Path $source 'App.xaml.cs'
@@ -16,16 +16,29 @@ if($code.Contains('LocalApplicationData') -or !$code.Contains('"fixture-profile"
 $code=$code.Replace('_hotkey.Triggered += QueueSelectionRead;', '').Replace('_captureHotkey.Triggered += QueueRegionCapture;', '').Replace('_rewriteHotkey.Triggered += QueueInlineRewrite;', '').Replace('_tripleSpace.Triggered += QueueInlineRewrite;', '')
 $code=$code.Replace('LoadGesture(SettingsPath, HotkeyGesture.AltQ)','new HotkeyGesture(System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift, System.Windows.Input.Key.F21)').Replace('LoadGesture(CaptureSettingsPath, DefaultCaptureHotkey)','new HotkeyGesture(System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift, System.Windows.Input.Key.F20)').Replace('LoadGesture(RewriteSettingsPath, DefaultRewriteHotkey)','new HotkeyGesture(System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift, System.Windows.Input.Key.F19)')
 $probe=@"
+        if (_tray is not { Visible: true } || _tray.Icon is null ||
+            _tray.Icon != _trayIcon || _tray.Icon.Handle == IntPtr.Zero) throw new InvalidOperationException("Tray icon missing");
         if (!startInBackground)
         {
             var gateWindow=EnsureMainWindow();
             gateWindow.WindowStartupLocation=System.Windows.WindowStartupLocation.Manual;
             gateWindow.Left=-3200;
             gateWindow.Top=20;
-            gateWindow.ContentRendered += (_,_) => File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"ready"),"rendered");
+            gateWindow.ContentRendered += (_,_) =>
+            {
+                [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW")]
+                static extern IntPtr GetIcon(IntPtr hwnd, uint message, IntPtr kind, IntPtr dpi);
+                var hwnd = new System.Windows.Interop.WindowInteropHelper(gateWindow).Handle;
+                const uint WM_GETICON = 0x007F;
+                if (!gateWindow.ShowInTaskbar || gateWindow.Icon is null ||
+                    GetIcon(hwnd, WM_GETICON, IntPtr.Zero, IntPtr.Zero) == IntPtr.Zero ||
+                    GetIcon(hwnd, WM_GETICON, new IntPtr(1), IntPtr.Zero) == IntPtr.Zero)
+                    throw new InvalidOperationException("Missing native taskbar window icon");
+                File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"ready"),"rendered, WM_GETICON small/large and tray");
+            };
             gateWindow.Show();
         }
-        else File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"ready"),"tray");
+        else File.WriteAllText(Path.Combine(AppContext.BaseDirectory,"ready"),"tray icon");
         var end=new System.Windows.Threading.DispatcherTimer { Interval=TimeSpan.FromMilliseconds(250) };
         end.Tick+=(_,_)=>{ if(File.Exists(Path.Combine(AppContext.BaseDirectory,"stop"))){end.Stop(); Shutdown();} };
         end.Start();
@@ -61,6 +74,7 @@ foreach($mode in 'window','tray'){
         while(!(Test-Path "$profile/ready") -and !$p.HasExited -and $clock.ElapsedMilliseconds -lt 30000){Start-Sleep -Milliseconds 10}
         if(!(Test-Path "$profile/ready") -or $p.HasExited){throw "Probe failed $mode"}
         "$mode first isolated start ms="+$clock.ElapsedMilliseconds
+        "PASS $(Get-Content -LiteralPath "$profile/ready" -Raw)"
         Start-Sleep -Seconds 2
         $p.Refresh()
         $t=$p.TotalProcessorTime

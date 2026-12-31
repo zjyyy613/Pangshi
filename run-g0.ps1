@@ -1,7 +1,7 @@
 #requires -Version 5.1
 $ErrorActionPreference = 'Stop'
 $project = Join-Path $PSScriptRoot 'src\WTG0.SelectionProbe.csproj'
-Write-Host '== Pangshi 2.2.0 ==' -ForegroundColor Cyan
+Write-Host '== Pangshi 2.2.1 ==' -ForegroundColor Cyan
 if (-not $IsWindows -and $PSVersionTable.PSVersion.Major -ge 6) { throw 'This probe runs on Windows only.' }
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     Write-Host 'Required: .NET 10 SDK (not only Desktop Runtime).' -ForegroundColor Yellow

@@ -97,6 +97,16 @@ public partial class App : System.Windows.Application
         }
     }
 
+    private static readonly Uri IconResource = new("pack://application:,,,/WTG0.SelectionProbe;component/Assets/Pangshi.ico");
+    internal static System.Windows.Media.Imaging.BitmapFrame WindowIcon =>
+        System.Windows.Media.Imaging.BitmapFrame.Create(IconResource);
+
+    internal static Icon CreateTrayIcon()
+    {
+        using var source = GetResourceStream(IconResource).Stream;
+        return new Icon(source, System.Windows.Forms.SystemInformation.SmallIconSize);
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -133,7 +143,7 @@ public partial class App : System.Windows.Application
         }
 
         _ = _library.Drafts; // Load isolated draft records even for a tray-only launch.
-        _trayIcon = (Icon)SystemIcons.Application.Clone();
+        _trayIcon = CreateTrayIcon();
         _tray = new System.Windows.Forms.NotifyIcon
         {
             Icon = _trayIcon,
@@ -267,6 +277,10 @@ public partial class App : System.Windows.Application
             {
                 window.Show();
                 window.UpdateLayout();
+                using var trayIcon = CreateTrayIcon();
+                if (trayIcon.Handle == IntPtr.Zero || window.Icon is null ||
+                    window.WorkspaceBrand.Source is not System.Windows.Media.Imaging.BitmapSource
+                        { PixelWidth: 178, PixelHeight: 185 }) return 15;
                 return window.IsVisible && window.ActualWidth > 0 && window.ActualHeight > 0 &&
                     window.FindName("SourceText") is System.Windows.Controls.TextBox ? 0 : 13;
             }

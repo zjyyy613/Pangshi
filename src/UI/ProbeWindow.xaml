@@ -1,4 +1,5 @@
 <Window x:Class="WTG0.SelectionProbe.UI.ProbeWindow"
+        Icon="/WTG0.SelectionProbe;component/Assets/Pangshi.ico"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:WTG0.SelectionProbe.UI"
@@ -403,8 +404,8 @@
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="64" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <Border>
-                    <Image Source="{StaticResource BrandMark}" Width="24" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center"
-                           RenderOptions.BitmapScalingMode="HighQuality" ToolTip="阅读工作台 2.2" />
+                    <Image x:Name="WorkspaceBrand" Source="{StaticResource BrandMark}" Width="24" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality" ToolTip="旁释 Pangshi 2.2.1" />
                 </Border>
                 <Border Grid.Column="1">
                     <DockPanel Margin="22,0,10,0" VerticalAlignment="Center">
@@ -1447,7 +1448,7 @@
                                                 BorderBrush="{StaticResource Line}" VerticalAlignment="Center" />
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="关于与开源许可" Style="{StaticResource SectionHeading}" />
-                                            <TextBlock Text="旁释 Pangshi 2.2.0 · © 2026 zjyyy613" Style="{StaticResource SecondaryText}" />
+                                            <TextBlock Text="旁释 Pangshi 2.2.1 · © 2026 zjyyy613" Style="{StaticResource SecondaryText}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>

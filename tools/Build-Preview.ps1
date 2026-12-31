@@ -46,7 +46,7 @@ try{
     if($LASTEXITCODE){throw 'Publish failed'}
     $testDir=Join-Path $work 'standalone'
     [void][IO.Directory]::CreateDirectory($testDir)
-    $exe=Join-Path $testDir 'Pangshi-2.2.0-win-x64.exe'
+    $exe=Join-Path $testDir 'Pangshi-2.2.1-win-x64.exe'
     [IO.File]::Copy("$work/stage/WTG0.SelectionProbe.exe",$exe,$false)
     $start=[Diagnostics.ProcessStartInfo]::new($exe)
     $start.UseShellExecute=$false

@@ -49,6 +49,7 @@ internal static class DistributionTerms
         var panel = new DockPanel { Margin = new Thickness(20) };
         var dialog = new Window
         {
+            Icon = App.WindowIcon,
             Title = "旁释 · 首次使用", Width = Math.Min(572, SystemParameters.WorkArea.Width),
             Height = Math.Min(500, SystemParameters.WorkArea.Height),
             WindowStartupLocation = WindowStartupLocation.CenterScreen,

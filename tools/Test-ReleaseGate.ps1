@@ -117,7 +117,7 @@ Write-Host "Evidence directory $logs"
         $minimum += 2
     }
     Invoke-CheckedProgram smoke $smoke $flags $minimum
-    Invoke-CheckedProgram review $smoke @('--review', "$logs/images") 39
+    Invoke-CheckedProgram review $smoke @('--review', "$logs/images") 41
     Invoke-CheckedProgram drafts $smoke @('--fr01', "$logs/draft-images") 45
     if ($Desktop) { Invoke-CheckedProgram performance $smoke @('--performance') }
     if ($SingleFile) {

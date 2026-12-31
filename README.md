@@ -1,8 +1,10 @@
+<img src="src/Assets/Pangshi.png" alt="Pangshi" width="72" />
+
 # 旁释 Pangshi
 
 **读英文时就地查词，记下你在这句话里的理解。下次遇见同一个词，找回当时的原句和眉批。**
 
-**[下载旁释 2.2.0 · Windows 11 x64 单文件版](https://github.com/zjyyy613/Pangshi/releases/download/v2.2.0/Pangshi-2.2.0-win-x64.exe)** · [版本说明与 SHA-256](https://github.com/zjyyy613/Pangshi/releases/tag/v2.2.0) · [English](README.en.md) · [安全与隐私](SECURITY.md)
+**[下载旁释 2.2.1 · Windows 11 x64 单文件版](https://github.com/zjyyy613/Pangshi/releases/download/v2.2.1/Pangshi-2.2.1-win-x64.exe)** · [版本说明与 SHA-256](https://github.com/zjyyy613/Pangshi/releases/tag/v2.2.1) · [English](README.en.md) · [安全与隐私](SECURITY.md)
 
 默认离线查词，无需注册。联网翻译、AI 边注和写作可选用自己的 OpenAI API Key。
 
@@ -20,7 +22,7 @@
 
 ## 开始使用
 
-从上方下载 `Pangshi-2.2.0-win-x64.exe`。它自带 .NET 运行时，无需安装，未签名。先核对文件来源和 SHA-256，双击运行并阅读[使用条款](TERMS.md)。关闭主窗口后程序保留在系统托盘，双击图标重新打开，右键选择「退出」彻底关闭。
+从上方下载 `Pangshi-2.2.1-win-x64.exe`。它自带 .NET 运行时，无需安装，未签名。先核对文件来源和 SHA-256，双击运行并阅读[使用条款](TERMS.md)。关闭主窗口后程序保留在系统托盘，双击图标重新打开，右键选择「退出」彻底关闭。
 
 首次使用建议先试离线单词。离线词典支持部分英语词形，整句翻译需要手动开启联网。英语发音、OCR 和部分选区读取取决于系统组件、语言包及目标应用。
 

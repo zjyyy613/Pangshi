@@ -28,6 +28,7 @@ internal static class TextPrompt
         layout.Children.Add(buttons);
         var window = new Window
         {
+            Icon = App.WindowIcon,
             Title = title, Content = layout, Width = 335, SizeToContent = SizeToContent.Height,
             FontSize = 13,
             ResizeMode = ResizeMode.NoResize,

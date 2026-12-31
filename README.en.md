@@ -1,8 +1,10 @@
+<img src="src/Assets/Pangshi.png" alt="Pangshi" width="72" />
+
 # Pangshi
 
 Look up a word where you are reading, save a note in context and find it again by the original spelling or its base form. [中文](README.md)
 
-**[Download Pangshi 2.2.0 for Windows 11 x64](https://github.com/zjyyy613/Pangshi/releases/download/v2.2.0/Pangshi-2.2.0-win-x64.exe)** · [Release notes and checksums](https://github.com/zjyyy613/Pangshi/releases/tag/v2.2.0)
+**[Download Pangshi 2.2.1 for Windows 11 x64](https://github.com/zjyyy613/Pangshi/releases/download/v2.2.1/Pangshi-2.2.1-win-x64.exe)** · [Release notes and checksums](https://github.com/zjyyy613/Pangshi/releases/tag/v2.2.1)
 
 Offline dictionary by default. The unsigned, self-contained EXE includes the .NET runtime. Verify the download and read the [terms](TERMS.md) on first launch.
 

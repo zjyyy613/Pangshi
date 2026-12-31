@@ -28,6 +28,15 @@ internal static partial class Program
         };
         w.SetActiveHotkeys("Alt+Q", "Alt+Shift+S");
         w.Show();
+        Check(w.ShowInTaskbar && w.Icon is BitmapFrame frameIcon &&
+            frameIcon.Decoder?.Frames.Select(f => f.PixelWidth).Order().SequenceEqual(
+                new[] { 16, 20, 24, 32, 40, 48, 64, 128, 256 }) == true &&
+            w.WorkspaceBrand.Source is BitmapImage { PixelWidth: 178, PixelHeight: 185 },
+            "Window uses the nine-size icon and original double-page artwork");
+        using (var trayIcon = WTG0.SelectionProbe.App.CreateTrayIcon())
+            Check(trayIcon.Handle != IntPtr.Zero && trayIcon.Width >= 16 &&
+                WTG0.SelectionProbe.App.WindowIcon.Decoder?.Frames.Count == 9,
+                "Tray and secondary dialogs load packaged Pangshi icons");
         var root = (Border)w.FindName("Surface");
         var tabs = (TabControl)w.FindName("Tabs");
         var list = (ListBox)w.FindName("FavoritesList");

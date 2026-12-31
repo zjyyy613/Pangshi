@@ -1,4 +1,5 @@
 <Window x:ClassModifier="internal" x:Class="WTG0.SelectionProbe.UI.DraftReview"
+        Icon="/WTG0.SelectionProbe;component/Assets/Pangshi.ico"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="阅读工作台 · 个人眉批" Width="474" Height="410" MinWidth="460" MinHeight="376"
