@@ -36,7 +36,8 @@ public sealed class LocalLibrary(string path)
         string? AiModel = null,
         string? AiApiKeyProtected = null,
         string? GlossaryDomain = null,
-        bool TripleSpaceRewrite = false);
+        bool TripleSpaceRewrite = false,
+        bool TranslateWithOpenAi = false);
 
     private Snapshot _data = new(false, [], []);
     private bool _loaded;
@@ -57,6 +58,8 @@ public sealed class LocalLibrary(string path)
     internal static string NoteKey(string original) =>
         (EnglishLexicon.GetHeadword(original) ?? original.Trim()).ToUpperInvariant();
     public bool OnlineEnabled => _data.OnlineEnabled;
+    public bool TranslateWithOpenAi => _data.TranslateWithOpenAi;
+    public string TranslationService => TranslateWithOpenAi ? "OpenAI" : "MyMemory";
     public bool PinWindow => _data.PinWindow;
     public bool RecordHistory => _data.RecordHistory;
     public string? OcrLanguage => _data.OcrLanguage;
@@ -115,10 +118,18 @@ public sealed class LocalLibrary(string path)
     public void SetGlossaryDomain(string? domain) => Save(_data with { GlossaryDomain = GlossaryPresets.Find(domain).Id });
     public void SetTripleSpaceRewrite(bool enabled) => Save(_data with { TripleSpaceRewrite = enabled });
 
-    public void ClearAiKey() => Save(_data with { AiApiKeyProtected = null });
-
-    public void SetAiSettings(string? baseUrl, string? model, string? newPlainApiKey)
+    public void ClearAiKey() => Save(_data with
     {
+        AiApiKeyProtected = null,
+        OnlineEnabled = _data.OnlineEnabled && !_data.TranslateWithOpenAi
+    });
+
+    public void SetAiSettings(string? baseUrl, string? model, string? newPlainApiKey, bool? translateWithOpenAi = null)
+    {
+        bool official = translateWithOpenAi ?? _data.TranslateWithOpenAi;
+        if (official && (!AiConfig.IsOfficial(baseUrl) || string.IsNullOrWhiteSpace(model) ||
+            (string.IsNullOrWhiteSpace(newPlainApiKey) && !HasAiApiKey)))
+            throw new InvalidOperationException("使用 GPT 翻译需要 OpenAI 官方地址、模型和个人 API Key。");
         if (!string.IsNullOrWhiteSpace(baseUrl)) _ = AiSideNoteClient.BuildEndpoint(baseUrl);
         if (HasAiApiKey && string.IsNullOrWhiteSpace(newPlainApiKey) &&
             !string.Equals(_data.AiBaseUrl?.TrimEnd('/'), baseUrl?.Trim().TrimEnd('/'), StringComparison.Ordinal))
@@ -131,7 +142,9 @@ public sealed class LocalLibrary(string path)
         {
             AiBaseUrl = string.IsNullOrWhiteSpace(baseUrl) ? null : baseUrl.Trim(),
             AiModel = string.IsNullOrWhiteSpace(model) ? null : model.Trim(),
-            AiApiKeyProtected = protectedKey
+            AiApiKeyProtected = protectedKey,
+            TranslateWithOpenAi = official,
+            OnlineEnabled = _data.OnlineEnabled && official == _data.TranslateWithOpenAi
         });
     }
 

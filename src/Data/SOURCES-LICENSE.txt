@@ -32,7 +32,7 @@ https://github.com/omwn/omw-data/tree/23d8eb6f995125d4b74b7b9255275c98ffe0a887/w
 Preserve both WordNet-LICENSE.txt and COW-LICENSE.txt including all notices, disclaimers and name-use restrictions in every copy, including internal changes.
 
 4. Reading.tsv.gz
-Internal editorial sample for this prototype, including AI-drafted reading, architecture and computing entries. Review and owner authorization pending. No public license granted for this layer.
+Pangshi editorial entries, including AI-assisted reading, architecture and computing vocabulary. © 2026 zjyyy613. Included with permission for use with Pangshi. No separate open-source or open-data license is granted for this editorial layer.
 
 5. en_US.txt.gz
 US pronunciations from ipa-dict by dohliam, via cmudict-ipa and CMUdict. Data unchanged.

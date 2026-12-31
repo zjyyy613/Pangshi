@@ -114,6 +114,12 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        if (DistributionTerms.IsPackaged && !DistributionTerms.Accept(DataDirectory, DistributionTerms.Prompt))
+        {
+            Shutdown();
+            return;
+        }
+
         _hotkeys = new HotkeyService();
         _hotkeys.ActivationRequested += () => _ = Dispatcher.InvokeAsync(ActivateExistingWindow);
         _hotkeys.Start();
@@ -131,7 +137,7 @@ public partial class App : System.Windows.Application
         _tray = new System.Windows.Forms.NotifyIcon
         {
             Icon = _trayIcon,
-            Text = "阅读工作台",
+            Text = "旁释 Pangshi",
             Visible = true,
             ContextMenuStrip = new System.Windows.Forms.ContextMenuStrip()
         };
@@ -245,7 +251,8 @@ public partial class App : System.Windows.Application
             if (word?.Origin?.Lemma != "go" || string.IsNullOrEmpty(word.Phonetic) || word.Senses.Count == 0)
                 return 11;
             var notices = EmbeddedLicenses.FormatBundle();
-            if (EmbeddedLicenses.LoadAll().Any(item => item.Text.Length < 100) ||
+            if (!DistributionTerms.IsPackaged || !notices.Contains("© 2026 zjyyy613") ||
+                EmbeddedLicenses.LoadAll().Any(item => item.Text.Length < 100) ||
                 !notices.Contains("Microsoft.NETCore.App.Runtime.win-x64") ||
                 !notices.Contains("Microsoft.WindowsDesktop.App.Runtime.win-x64") ||
                 !notices.Contains("THIRD-PARTY-NOTICES.TXT")) return 12;
@@ -281,7 +288,7 @@ public partial class App : System.Windows.Application
         {
             MaxResponseContentBufferSize = 1024 * 1024
         };
-        _translator = new TranslationClient(_http);
+        _translator = new TranslationClient(_http, _library, EnsureAiClient());
         return _translator;
     }
 

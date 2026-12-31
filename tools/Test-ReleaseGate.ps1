@@ -63,7 +63,7 @@ try {
         $gitArgs = @('--git-dir=.git', '--work-tree=.', '-c', 'core.quotepath=false')
         $tracked = @(git @gitArgs ls-files)
         if ($LASTEXITCODE) { throw 'Cannot inspect git index' }
-        $required = '^(?:(?:src|tests|tools|\.github)/|(?:global\.json|nuget\.config|Directory\.(?:Build|Packages)\..+|[^/]+\.(?:props|targets|csproj|slnx?))$)'
+        $required = '^(?:(?:src|tests|tools|\.github)/|(?:TERMS\.md|global\.json|nuget\.config|Directory\.(?:Build|Packages)\..+|[^/]+\.(?:props|targets|csproj|slnx?))$)'
         $index = [Collections.Generic.HashSet[string]]::new([string[]]($tracked -match $required), [StringComparer]::Ordinal)
         if (!$index.SetEquals([string[]]($sources -match $required))) {
             throw 'Missing or untracked build, resource, test, tool or CI input. Review git status and ignored inputs.'
@@ -106,7 +106,7 @@ Write-Host "Evidence directory $logs"
     Invoke-CheckedProgram build dotnet @('build', $project, '-c', 'Release', '--no-restore', '-warnaserror')
     $smoke = Join-Path $root 'tests/Smoke/bin/Release/net10.0-windows10.0.19041.0/Smoke.exe'
     $flags = @('--quick')
-    $minimum = 70
+    $minimum = 73
     if ($Desktop) {
         $flags += @('--hotkey','--selection-timeout','--ocr','--voice')
         $minimum += 7
@@ -124,6 +124,6 @@ Write-Host "Evidence directory $logs"
         & "$PSScriptRoot/Test-IsolatedSingleFile.ps1" -Root $root -Output $logs | Tee-Object -FilePath "$logs/startup.log"
     }
     Write-Host "Automated checks finished. Desktop=$Desktop Live=$Live SingleFile=$SingleFile"
-    Write-Host 'Release still requires manual review of BLOCKED lines, desktop matrix, rights and a clean VM.'
+    Write-Host 'Review BLOCKED lines separately. Offline checks do not prove desktop compatibility, rights or clean-machine behavior.'
 }
 finally { Pop-Location }

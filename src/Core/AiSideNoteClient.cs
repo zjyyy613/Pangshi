@@ -10,6 +10,11 @@ namespace WTG0.SelectionProbe.Core;
 public sealed record AiConfig(string BaseUrl, string Model,
     [property: System.Text.Json.Serialization.JsonIgnore] string ApiKey, string GlossaryDomain)
 {
+    public const string OpenAiBaseUrl = "https://api.openai.com/v1";
+    public const string DefaultOpenAiModel = "gpt-4.1-mini";
+    public static bool IsOfficial(string? url) =>
+        string.Equals(url?.Trim().TrimEnd('/'), OpenAiBaseUrl, StringComparison.OrdinalIgnoreCase);
+
     public bool IsConfigured => !string.IsNullOrWhiteSpace(BaseUrl) &&
         !string.IsNullOrWhiteSpace(Model) && !string.IsNullOrWhiteSpace(ApiKey);
 
@@ -85,17 +90,19 @@ public sealed class AiSideNoteClient(HttpClient http)
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", config.ApiKey.Trim());
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
 
-        var payload = new
+        var payload = new Dictionary<string, object>
         {
-            model = config.Model.Trim(),
-            stream = true,
-            temperature = 0.3,
-            messages = new object[]
+            ["model"] = config.Model.Trim(),
+            ["stream"] = true,
+            ["messages"] = new object[]
             {
                 new { role = "system", content = systemPrompt },
                 new { role = "user", content = userPrompt }
             }
         };
+        // Keep compatibility endpoints unchanged. Some OpenAI models reject temperature.
+        if (AiConfig.IsOfficial(config.BaseUrl)) payload["store"] = false;
+        else payload["temperature"] = 0.3;
         request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
 
         using var connectTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

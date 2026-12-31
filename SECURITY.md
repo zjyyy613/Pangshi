@@ -12,7 +12,8 @@
 |操作|发送对象及数据|
 |---|---|
 |离线单词查询、写眉批、知识库搜索|在本机进行。|
-|开启联网翻译|MyMemory 可能收到连接预热请求、原文或识别文本。查询参数含原文和语言方向，片段可能长期保存，也可能由外部合作方处理。按段落排队，同段内可并发分片。参见[服务条款](https://mymemory.translated.net/terms-and-conditions)与[配额](https://mymemory.translated.net/doc/usagelimits.php)。|
+|选择 GPT 并开启联网翻译|向 `https://api.openai.com/v1/chat/completions` 发送待译原文或 OCR 文本、目标语言指令和模型名，使用你的 API Key 鉴权。请求指定 `store=false`，仍需了解[服务商的数据处理规则](https://platform.openai.com/docs/guides/your-data)。失败时不转发给其他服务。|
+|使用 MyMemory 联网翻译|MyMemory 可能收到连接预热请求、原文或识别文本。查询参数含原文和语言方向，片段可能长期保存，也可能由外部合作方处理。按段落排队，同段内可并发分片。参见[服务条款](https://mymemory.translated.net/terms-and-conditions)与[配额](https://mymemory.translated.net/doc/usagelimits.php)。|
 |主动请求 AI 边注和追问|独立于翻译开关。配置的服务商可能收到原文、语境、译文、上次 AI 回复及追问，具体以请求类型为准。|
 |双语写作预览|需要启用联网。按配置把选区交给 AI 服务或 MyMemory。|
 
@@ -20,4 +21,4 @@
 
 ## 报告问题
 
-请通过你获得此预览版的私密渠道联系维护者。未建立安全联系前，请勿在公开 Issue 或讨论中披露漏洞细节。仅提供版本、Windows 环境、合成样例与最少复现步骤，不要上传真实报告原文、文档、截图、词库、剪贴板内容、系统转储、配置文件或密钥。
+请优先使用 GitHub Security 页面上的私密报告入口（如可用）。若没有该入口，可在 Issue 中仅请求联系方式。未建立安全联系前，请勿在公开 Issue 或讨论中披露漏洞细节。仅提供版本、Windows 环境、合成样例与最少复现步骤，不要上传真实报告原文、文档、截图、词库、剪贴板内容、系统转储、配置文件或密钥。

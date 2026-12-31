@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-# Build a local preview only. No Git operation or upload.
+# Build and check the Windows binary locally. No Git operation or upload.
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Destination)
 $ErrorActionPreference='Stop'
@@ -46,7 +46,7 @@ try{
     if($LASTEXITCODE){throw 'Publish failed'}
     $testDir=Join-Path $work 'standalone'
     [void][IO.Directory]::CreateDirectory($testDir)
-    $exe=Join-Path $testDir 'Pangshi-2.2-preview-win-x64.exe'
+    $exe=Join-Path $testDir 'Pangshi-2.2.0-win-x64.exe'
     [IO.File]::Copy("$work/stage/WTG0.SelectionProbe.exe",$exe,$false)
     $start=[Diagnostics.ProcessStartInfo]::new($exe)
     $start.UseShellExecute=$false

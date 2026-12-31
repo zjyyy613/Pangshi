@@ -59,6 +59,8 @@ public sealed class InlineRewriteSession
         }
 
         var aiConfig = _library.GetAiConfig();
+        if (_library.TranslateWithOpenAi && (!AiConfig.IsOfficial(aiConfig.BaseUrl) || !aiConfig.IsConfigured || _aiClient is null))
+            throw new InvalidOperationException("请在设置中检查 OpenAI 地址、模型和 API Key。未发送到其他服务。");
         if (_library.HasAiApiKey && (!aiConfig.IsConfigured || _aiClient is null))
             throw new InvalidOperationException("AI 配置不完整或密钥不可用，已停止写作。请检查设置。");
         if (aiConfig.IsConfigured && _aiClient is not null)

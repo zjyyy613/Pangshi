@@ -220,6 +220,7 @@ public partial class ProbeWindow : Window
         GlossaryDomainBox.SelectedValue = _library.GlossaryDomain;
         AiBaseUrlBox.Text = _library.AiBaseUrl ?? "";
         AiModelBox.Text = _library.AiModel ?? "";
+        OpenAiTranslationBox.IsChecked = _library.TranslateWithOpenAi;
         AiApiKeyBox.Password = "";
         UpdateAiKeyStatus();
         _loadingAiOptions = false;
@@ -544,8 +545,16 @@ public partial class ProbeWindow : Window
     private void Online_Click(object sender, RoutedEventArgs e)
     {
         bool enabled = !_library.OnlineEnabled;
+        if (enabled && _library.TranslateWithOpenAi && !_library.HasAiApiKey)
+        {
+            SetStatus("请先在设置中填写 OpenAI API Key，或取消勾选 GPT 联网翻译并保存。");
+            return;
+        }
+        string notice = _library.TranslateWithOpenAi
+            ? "联网翻译、写作预览会把待处理的原文或 OCR 识别结果发给 OpenAI，使用你的 API 额度，可能产生费用。不会回退到 MyMemory。请勿提交敏感内容。继续启用？"
+            : "联网翻译会把待译文字（包括 OCR 识别结果）发给 MyMemory。提交的片段可能被长期保存，也可能由外部翻译合作方处理。\n\n写作预览会把选区发给已配置的 AI 服务，未配置时使用 MyMemory。请勿提交敏感内容。继续启用？";
         if (enabled && System.Windows.MessageBox.Show(this,
-                "联网翻译会把待译文字（包括 OCR 识别结果）发给 MyMemory。提交的片段可能被长期保存，也可能由外部翻译合作方处理。\n\n写作预览会把选区发给已配置的 AI 服务，未配置时使用 MyMemory。请勿提交敏感内容。继续启用？",
+                notice,
                 "启用联网翻译", MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         if (!TryUpdateLibrary(() => _library.SetOnline(enabled))) return;
         if (enabled) _ = _translator.PrepareConnectionAsync();
@@ -561,12 +570,12 @@ public partial class ProbeWindow : Window
 
     public void RefreshLibrary()
     {
-        OnlineState.Text = _library.OnlineEnabled ? "联网翻译" : "离线查词";
+        OnlineState.Text = _library.OnlineEnabled ? (_library.TranslateWithOpenAi ? "GPT 翻译" : "联网翻译") : "离线查词";
         OnlineDot.Fill = (System.Windows.Media.Brush)FindResource(_library.OnlineEnabled ? "OnlineGreen" : "OfflineDot");
         OnlineDot.Stroke = OnlineDot.Fill;
         string networkHint = (_library.OnlineEnabled
-            ? "允许使用 MyMemory 翻译。点击切回离线查词。"
-            : "查词仅使用本地词典。点击启用 MyMemory 翻译。") +
+            ? $"允许使用{_library.TranslationService} 翻译。点击切回离线查词。"
+            : $"查词仅使用本地词典。点击启用{_library.TranslationService} 翻译。") +
             "\nAI 边注与追问独立于此开关，点击后会向已配置的服务发送内容。";
         AutomationProperties.SetName(OnlineButton, networkHint);
         OnlineButton.ToolTip = networkHint;
@@ -1563,6 +1572,31 @@ public partial class ProbeWindow : Window
             SetStatus($"术语表已切换为「{preset.DisplayName}」");
     }
 
+    private void UseOpenAi_Click(object sender, RoutedEventArgs e)
+    {
+        AiBaseUrlBox.Text = AiConfig.OpenAiBaseUrl;
+        AiModelBox.Text = AiConfig.DefaultOpenAiModel;
+        OpenAiTranslationBox.IsChecked = true;
+        AiApiKeyBox.Focus();
+        SetStatus("请输入个人 OpenAI API Key 并保存。启用联网翻译后才会使用 GPT 翻译。");
+    }
+
+    private void AiEndpoint_Changed(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        if (_loadingAiOptions || AiApiKeyBox is null) return;
+        AiApiKeyBox.Clear();
+        if (!AiConfig.IsOfficial(AiBaseUrlBox.Text)) OpenAiTranslationBox.IsChecked = false;
+    }
+
+    private void StopPreviousService()
+    {
+        _pending?.Cancel();
+        _aiPending?.Cancel();
+        OnlineDisabled?.Invoke();
+        UpdateAiKeyStatus();
+        RefreshLibrary();
+    }
+
     private void SaveAiSettings_Click(object sender, RoutedEventArgs e)
     {
         string baseUrl = AiBaseUrlBox.Text.Trim();
@@ -1570,7 +1604,7 @@ public partial class ProbeWindow : Window
         string newKey = AiApiKeyBox.Password.Trim();
         try
         {
-            _library.SetAiSettings(baseUrl, model, newKey);
+            _library.SetAiSettings(baseUrl, model, newKey, OpenAiTranslationBox.IsChecked == true);
         }
         catch (InvalidOperationException ex) { SetStatus(ex.Message); return; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -1579,8 +1613,8 @@ public partial class ProbeWindow : Window
             return;
         }
         AiApiKeyBox.Password = "";
-        UpdateAiKeyStatus();
-        SetStatus("AI 配置已保存，密钥由 Windows DPAPI 保护。");
+        StopPreviousService();
+        SetStatus(_library.OnlineEnabled ? "AI 配置已保存。" : $"配置已保存。需要联网翻译时，请点击「离线查词」启用 {_library.TranslationService}。");
     }
 
     private void ClearAiKey_Click(object sender, RoutedEventArgs e)
@@ -1588,7 +1622,7 @@ public partial class ProbeWindow : Window
         if (TryUpdateLibrary(_library.ClearAiKey))
         {
             AiApiKeyBox.Password = "";
-            UpdateAiKeyStatus();
+            StopPreviousService();
             SetStatus("已清除 API Key，未保存其他设置");
         }
     }
@@ -2054,7 +2088,7 @@ public partial class ProbeWindow : Window
         new("glossary.general", "切换领域术语表：通用", "术语", "ty tongyong general 通用 术语", "", () => SwitchGlossaryFromPalette(GlossaryPresets.GeneralId)),
         new("glossary.arch", "切换领域术语表：建筑与空间", "术语", "jz jzkj jianzhu architecture 建筑 空间 术语", "", () => SwitchGlossaryFromPalette(GlossaryPresets.ArchitectureId)),
         new("glossary.csai", "切换领域术语表：计算机与 AI", "术语", "jsj ai cs computer 计算机 术语", "", () => SwitchGlossaryFromPalette(GlossaryPresets.CsAiId)),
-        new("toggle.online", _library.OnlineEnabled ? "切换为离线查词（停用联网翻译）" : "启用联网翻译（MyMemory）", "网络", "lw lx lianwang lixian online offline 联网 离线", "", () => Online_Click(OnlineButton, new RoutedEventArgs())),
+        new("toggle.online", _library.OnlineEnabled ? "切换为离线查词（停用联网翻译）" : $"启用联网翻译（{_library.TranslationService}）", "网络", "lw lx lianwang lixian online offline 联网 离线 gpt", "", () => Online_Click(OnlineButton, new RoutedEventArgs())),
         new("action.ocr", "立即启动区域截图 OCR", "动作", "jt ocr jietu screenshot 截图 识别", CaptureHotkeyButton.Content as string ?? "", () => RegionCaptureRequested?.Invoke()),
         new("action.clipboard", "翻译剪贴板已复制文本", "动作", "jtb fy clipboard 剪贴板 复制 翻译", "", () => ClipboardTranslationRequested?.Invoke()),
         new("toggle.pin", _library.PinWindow ? "取消主窗口置顶" : "开启主窗口置顶", "窗口", "zd zhiding pin topmost 置顶", "", () => { SetPinWindow(!_library.PinWindow); SetStatus(_library.PinWindow ? "主窗口已置顶" : "已取消主窗口置顶"); }),

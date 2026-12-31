@@ -20,7 +20,7 @@ public sealed record LexicalOrigin(string Layer, string? Lemma = null, string? F
     [JsonIgnore]
     public string Description => Layer switch
     {
-        "Reading" => "内部试读词条",
+        "Reading" => "旁释补充词条",
         "ZhWiki" => "中文维基词典",
         "WikDict" => "WikDict 英汉对译",
         "CedictReverse" => "CC-CEDICT 单词反查，词义需结合语境判断",

@@ -9,7 +9,7 @@ public static class EmbeddedLicenses
 {
     private static readonly (string Resource, string Title, string Summary)[] Entries =
     [
-        ("License.Sources", "离线数据来源与改编说明", "各层分别授权 · 含待核内部试读数据"),
+        ("License.Sources", "离线数据来源与改编说明", "各层分别授权 · 含旁释补充词条"),
         ("License.ShareAlike", "中文维基词典、WikDict 与 CC-CEDICT", "CC BY-SA 4.0 · 署名、标注修改、相同方式共享"),
         ("License.UniMorph", "UniMorph English", "CC BY-SA 3.0 · 英语词形数据"),
         ("License.WordNet", "WordNet 3.0", "英文同义词集、词形与义项顺序"),
@@ -39,6 +39,7 @@ public static class EmbeddedLicenses
         string bundle = string.Join(Environment.NewLine + Environment.NewLine + "────────────────────────────────────" + Environment.NewLine + Environment.NewLine,
             LoadAll().Select(doc => $"{doc.Title}{Environment.NewLine}{doc.Summary}{Environment.NewLine}{Environment.NewLine}{doc.Text}"));
         using var runtime = typeof(EmbeddedLicenses).Assembly.GetManifestResourceStream("License.Runtime");
+        bundle = DistributionTerms.Text + Environment.NewLine + Environment.NewLine + bundle;
         if (runtime is null) return bundle;
         using var reader = new StreamReader(runtime);
         return bundle + Environment.NewLine + Environment.NewLine + reader.ReadToEnd();

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:WTG0.SelectionProbe.UI"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="阅读工作台" Width="870" Height="590" MinWidth="690" MinHeight="460"
+        Title="旁释 Pangshi · 阅读工作台" Width="870" Height="590" MinWidth="690" MinHeight="460"
         WindowStyle="None" Background="Transparent" ShowInTaskbar="True" ShowActivated="False"
         Topmost="True" WindowStartupLocation="CenterScreen"
         FontFamily="{DynamicResource InterfaceFont}" FontSize="13"
@@ -1379,7 +1379,11 @@
                                 </Border>
                                 <Border x:Name="AiSettingsGroup" Style="{StaticResource SettingGroup}">
                                     <StackPanel>
-                                        <TextBlock Text="AI 语境边注（可选）" Style="{StaticResource SectionHeading}" />
+                                        <DockPanel Margin="0,0,0,4">
+                                            <Button x:Name="UseOpenAiButton" DockPanel.Dock="Right" Content="填入 OpenAI 官方配置"
+                                                    Style="{StaticResource SecondaryButton}" Click="UseOpenAi_Click" />
+                                            <TextBlock Text="AI 服务（可选）" VerticalAlignment="Center" Style="{StaticResource SectionHeading}" />
+                                        </DockPanel>
                                         <TextBlock Text="点击 AI 边注或追问会发送原文、相关语境、译文或问题，独立于普通翻译开关。启用联网后，写作预览（含已开启的三空格触发）优先把选区发送到此服务。密钥用 Windows DPAPI 保存，换地址须重填。"
                                                    Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,0,0,10" />
                                         <DockPanel Margin="0,0,0,7">
@@ -1395,7 +1399,7 @@
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="86" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                                             <TextBlock Text="Base URL" VerticalAlignment="Center" Style="{StaticResource SecondaryText}" />
                                             <Border Grid.Column="1" Background="{StaticResource Paper}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4" Padding="7,4">
-                                                <TextBox x:Name="AiBaseUrlBox" BorderThickness="0" Background="Transparent" FontSize="12.5" FontFamily="Consolas, Segoe UI"
+                                                <TextBox x:Name="AiBaseUrlBox" TextChanged="AiEndpoint_Changed" BorderThickness="0" Background="Transparent" FontSize="12.5" FontFamily="Consolas, Segoe UI"
                                                          Foreground="{StaticResource Ink}" AutomationProperties.Name="AI Base URL" />
                                             </Border>
                                         </Grid>
@@ -1415,6 +1419,9 @@
                                                              Foreground="{StaticResource Ink}" AutomationProperties.Name="AI API Key" />
                                             </Border>
                                         </Grid>
+                                        <CheckBox x:Name="OpenAiTranslationBox" Content="使用 OpenAI GPT 联网翻译" Margin="0,3,0,4" />
+                                        <TextBlock Text="使用个人 API Key，API 与 ChatGPT 会员分开计费。切换翻译服务后需重新开启联网。"
+                                                   Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,0,0,7" />
                                         <DockPanel Margin="0,2,0,0">
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                                 <Button x:Name="ClearAiKeyButton" Content="清除 Key" Click="ClearAiKey_Click"
@@ -1440,7 +1447,7 @@
                                                 BorderBrush="{StaticResource Line}" VerticalAlignment="Center" />
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="关于与开源许可" Style="{StaticResource SectionHeading}" />
-                                            <TextBlock Text="阅读工作台 · 2.2 预览版 · 第三方资源声明" Style="{StaticResource SecondaryText}" />
+                                            <TextBlock Text="旁释 Pangshi 2.2.0 · © 2026 zjyyy613" Style="{StaticResource SecondaryText}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>

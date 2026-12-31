@@ -9,13 +9,15 @@
     <AssemblyName>WTG0.SelectionProbe</AssemblyName>
     <RootNamespace>WTG0.SelectionProbe</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Product>阅读工作台</Product>
-    <Version>2.2.0-preview.1</Version>
+    <Product>旁释 Pangshi</Product>
+    <Version>2.2.0</Version>
+    <Copyright>© 2026 zjyyy613</Copyright>
     <FileVersion>2.2.0.0</FileVersion>
     <Description>阅读工作台 · 离线查词与个人眉批</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Smoke" />
+    <EmbeddedResource Include="..\TERMS.md" LogicalName="Pangshi.Terms" />
     <EmbeddedResource Include="Data\en_US.txt.gz" LogicalName="EnglishIpa" />
     <EmbeddedResource Include="Data\Reading.tsv.gz" LogicalName="EnglishDefinitions.Reading" />
     <EmbeddedResource Include="Data\ZhWiki.tsv.gz" LogicalName="EnglishDefinitions.ZhWiki" />

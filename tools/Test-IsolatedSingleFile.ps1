@@ -5,6 +5,7 @@ $work=Join-Path $Output ('probe-'+[guid]::NewGuid().ToString('N'))
 $source=Join-Path $work src
 $run=Join-Path $work empty
 New-Item -ItemType Directory $source,$run|Out-Null
+Copy-Item -LiteralPath (Join-Path $Root 'TERMS.md') -Destination $work
 foreach($item in 'Core','Data','UI','app.manifest','App.xaml','App.xaml.cs','WTG0.SelectionProbe.csproj'){
     Copy-Item -LiteralPath (Join-Path $Root "src/$item") -Destination $source -Recurse
 }

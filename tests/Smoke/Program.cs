@@ -235,6 +235,7 @@ internal static partial class Program
             await VerifyStage3KnowledgeBaseAsync(directory);
             await VerifyStage4HardeningAsync(directory);
             await VerifyReleaseGuardsAsync(directory);
+            await VerifyOfficialApiAsync(directory);
         }
         if (args.Contains("--selection-timeout")) await VerifySelectionTimeoutAsync(directory);
 
